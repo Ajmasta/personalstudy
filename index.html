@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Étude · MSP216</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#F3F5F7; --surface:#FFFFFF; --sunk:#E8ECF0; --ink:#16212B; --muted:#56626E; --line:#D3DAE1;
+  --accent:#9B2C3F; --accent-soft:#F5E3E6; --amber:#9A6412; --amber-soft:#F6ECD9; --good:#2E7A57;
+  --display:"Newsreader", Georgia, "Times New Roman", serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --bg:#0F1419; --surface:#171E26; --sunk:#1F2832; --ink:#E5EAEF; --muted:#9AA6B2; --line:#2C3743;
+  --accent:#E07D8F; --accent-soft:#3A1E25; --amber:#E2A84C; --amber-soft:#382B16; --good:#5CC492; color-scheme:dark }}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(28px,5vw,40px)}
+h2{font-size:clamp(21px,3.4vw,26px)}
+h3{font-size:15px;font-family:var(--body);font-weight:700}
+p{margin:0}
+a{color:inherit}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.muted{color:var(--muted)}
+header.top{display:grid;gap:12px;padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:32px}
+.lead{font-size:17px;color:var(--muted);max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--mono);font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--surface)}
+.cards{display:grid;gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;padding:22px 24px;display:grid;gap:14px;min-width:0}
+.card .week{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:10px;padding-top:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 16px;min-height:42px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.btn.primary:hover{opacity:.9}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-size:14px;color:var(--muted);font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ ";font-family:var(--mono)}
+details[open] summary::before{content:"▾ "}
+ol.mods{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px;counter-reset:m}
+ol.mods li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:baseline;font-size:14.5px;counter-increment:m}
+ol.mods li::before{content:counter(m);font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}
+ol.mods .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+ol.mods li.exam{color:var(--accent);font-weight:700}
+footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:13.5px;color:var(--muted)}
+footer code{font-family:var(--mono);font-size:12.5px}
+</style></head><body>
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">MSP216 · Néphrologie et urologie</p>
+  <h1>Plateformes d'apprentissage</h1>
+  <p class="lead">Deux semaines de cours transformées en modules interactifs : lecture, simulateurs, questions et examen de synthèse. La progression se garde dans le navigateur.</p>
+  <div class="chips">
+    <span class="chip">2 semaines</span>
+    <span class="chip">20 modules</span>
+    <span class="chip">≈ 14 h 30</span>
+  </div>
+</header>
+
+<div class="cards">
+
+  <article class="card">
+    <p class="week">Semaine 1</p>
+    <h2>Hématurie</h2>
+    <p class="muted">Du rein qui filtre aux urines rouges : glomérulonéphrites, lithiase, cancers du rein et de la vessie, prostate, trauma génito-urinaire.</p>
+    <div class="chips">
+      <span class="chip">10 modules</span>
+      <span class="chip">6 h 55</span>
+      <span class="chip">30-45 min / module</span>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="msp216/s1-hematurie.html">Ouvrir la plateforme →</a>
+      <a class="btn" href="msp216/s1-synthese.html">Synthèse par objectifs</a>
+    </div>
+    <details>
+      <summary>Les 10 modules</summary>
+      <ol class="mods">
+        <li><span>Le rein qui filtre</span><span class="min">40 min</span></li>
+        <li><span>L'urine qui parle : bandelette, sédiment et origine du saignement</span><span class="min">40 min</span></li>
+        <li><span>La démarche clinique : entrevue, examen, formulation, tests, orientation</span><span class="min">45 min</span></li>
+        <li><span>Glomérulonéphrites</span><span class="min">45 min</span></li>
+        <li><span>Lithiase urinaire : lithogenèse, colique, expulsion, prévention</span><span class="min">45 min</span></li>
+        <li><span>Cancers du rein et de la vessie</span><span class="min">45 min</span></li>
+        <li><span>Prostate : HBP, cancer, APS et toucher rectal</span><span class="min">40 min</span></li>
+        <li><span>Trauma génito-urinaire</span><span class="min">40 min</span></li>
+        <li><span>Infection, inflammation et causes hématologiques</span><span class="min">30 min</span></li>
+        <li><span>Le patient, les mots, et la décision</span><span class="min">45 min</span></li>
+      </ol>
+    </details>
+  </article>
+
+  <article class="card">
+    <p class="week">Semaine 2</p>
+    <h2>Œdème (hyper et hyponatrémie)</h2>
+    <p class="muted">Où est l'eau et pourquoi elle bouge : compartiments et forces de Starling, RAA-ADH-BNP, anasarque, dysnatrémies, diurétiques.</p>
+    <div class="chips">
+      <span class="chip">10 modules</span>
+      <span class="chip">7 h 35</span>
+      <span class="chip">examen de synthèse</span>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="msp216/s2-oedeme.html">Ouvrir la plateforme →</a>
+      <a class="btn" href="msp216/s2-synthese.html">Synthèse par objectifs</a>
+    </div>
+    <details>
+      <summary>Les 10 modules</summary>
+      <ol class="mods">
+        <li><span>Où est l'eau : compartiments, osmose, Starling</span><span class="min">45 min</span></li>
+        <li><span>Les trois régulateurs : RAA, ADH, BNP</span><span class="min">45 min</span></li>
+        <li><span>Pourquoi on enfle : mécanismes de l'œdème et les quatre grandes hypervolémies</span><span class="min">45 min</span></li>
+        <li><span>Une jambe enflée : unilatéral ou bilatéral</span><span class="min">40 min</span></li>
+        <li><span>L'anasarque : la démarche complète</span><span class="min">45 min</span></li>
+        <li><span>L'hyponatrémie : l'algorithme en deux temps</span><span class="min">45 min</span></li>
+        <li><span>L'hypernatrémie et le diabète insipide</span><span class="min">40 min</span></li>
+        <li><span>Diurétiques et correction : agir sans nuire</span><span class="min">45 min</span></li>
+        <li><span>Le patient, les mots et l'équipe</span><span class="min">45 min</span></li>
+        <li class="exam"><span>Examen de synthèse de la semaine 2</span><span class="min">60 min</span></li>
+      </ol>
+    </details>
+  </article>
+
+</div>
+
+<footer>
+  <p>Chaque plateforme garde sa progression dans le <code>localStorage</code> du navigateur : elle est propre à l'appareil et au navigateur utilisés, et ne quitte jamais la machine.</p>
+  <p>Matériel d'étude personnel, à usage privé.</p>
+</footer>
+
+</div>
+</body></html>
