@@ -135,3 +135,36 @@ Tout ce qui est poussé ici est lisible par quiconque a l'URL. N'y mettre que le
 plateformes et leurs synthèses — cas cliniques fictifs, contenu d'étude. Jamais de
 données de patient, de nom d'enseignant, de document de cours numérisé, de notes ou
 de résultats d'Aj, ni rien qui l'identifie.
+
+---
+
+## Annexe — message à coller dans la conversation de l'agent
+
+À copier tel quel à l'agent qui vient de finir la semaine, en remplaçant `3` et
+`<theme>` par la semaine et le thème réels.
+
+> Quand la plateforme de la semaine 3 est terminée et vérifiée, mets-la en ligne sur mon
+> site d'étude.
+>
+> Le dépôt est déjà cloné dans `C:\Users\Adrien\Documents\Medecine\personalstudy`
+> (`https://github.com/Ajmasta/personalstudy`, branche `main`) et publié par GitHub Pages
+> à `https://ajmasta.github.io/personalstudy/`.
+>
+> Lis `personalstudy/PUBLISH.md` et suis-le. En résumé :
+>
+> 1. copier les **deux** HTML — la plateforme et la synthèse par objectifs — dans
+>    `personalstudy/msp216/`, sous les noms `s3-<theme>.html` et `s3-synthese.html`,
+>    sans rien modifier dedans et sans copier `build/`, `.tmpdbg/` ni les `.md` ;
+> 2. `node tools/modules.js ../MSP216/Plateforme/MSP216_S3_<theme>.html` pour générer le
+>    bloc `modules`, puis ajouter un objet à la fin du manifeste `WEEKS` dans
+>    `index.html` (`week`, `title`, `blurb`, `platform`, `synthese`, `modules`) — ne
+>    compte aucun total à la main, ils se calculent ;
+> 3. `node tools/check.js` — ne pousse pas avant qu'il affiche `✓ tout est en place` ;
+> 4. `git add -A && git commit -m "Add MSP216 week 3: <theme>" && git push` ;
+> 5. attendre une minute, vérifier que
+>    `https://ajmasta.github.io/personalstudy/msp216/s3-<theme>.html` répond `200`, puis
+>    me donner le lien.
+>
+> Ne touche pas aux semaines déjà en ligne, ni aux réglages GitHub du dépôt. Le dépôt est
+> **public** : n'y mets que la plateforme et sa synthèse — aucune donnée de patient, aucun
+> document de cours, aucune de mes notes.
