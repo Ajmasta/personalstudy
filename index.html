@@ -20,7 +20,6 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16p
 h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance;line-height:1.2;margin:0}
 h1{font-size:clamp(28px,5vw,40px)}
 h2{font-size:clamp(21px,3.4vw,26px)}
-h3{font-size:15px;font-family:var(--body);font-weight:700}
 p{margin:0}
 a{color:inherit}
 .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
@@ -52,86 +51,108 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);display
 footer code{font-family:var(--mono);font-size:12.5px}
 </style></head><body>
 <div class="wrap">
+  <header class="top">
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1>Plateformes d'apprentissage</h1>
+    <p class="lead">Chaque semaine de cours transformée en modules interactifs : lecture, simulateurs, questions et examen de synthèse. La progression se garde dans le navigateur.</p>
+    <div class="chips" id="totals"></div>
+  </header>
 
-<header class="top">
-  <p class="eyebrow">MSP216 · Néphrologie et urologie</p>
-  <h1>Plateformes d'apprentissage</h1>
-  <p class="lead">Deux semaines de cours transformées en modules interactifs : lecture, simulateurs, questions et examen de synthèse. La progression se garde dans le navigateur.</p>
-  <div class="chips">
-    <span class="chip">2 semaines</span>
-    <span class="chip">20 modules</span>
-    <span class="chip">≈ 14 h 30</span>
+  <div class="cards" id="cards">
+    <noscript><p class="muted">Cette page liste les plateformes avec JavaScript. Sans lui, ouvrez directement les fichiers du dossier <code>msp216/</code>.</p></noscript>
   </div>
-</header>
 
-<div class="cards">
-
-  <article class="card">
-    <p class="week">Semaine 1</p>
-    <h2>Hématurie</h2>
-    <p class="muted">Du rein qui filtre aux urines rouges : glomérulonéphrites, lithiase, cancers du rein et de la vessie, prostate, trauma génito-urinaire.</p>
-    <div class="chips">
-      <span class="chip">10 modules</span>
-      <span class="chip">6 h 55</span>
-      <span class="chip">30-45 min / module</span>
-    </div>
-    <div class="actions">
-      <a class="btn primary" href="msp216/s1-hematurie.html">Ouvrir la plateforme →</a>
-      <a class="btn" href="msp216/s1-synthese.html">Synthèse par objectifs</a>
-    </div>
-    <details>
-      <summary>Les 10 modules</summary>
-      <ol class="mods">
-        <li><span>Le rein qui filtre</span><span class="min">40 min</span></li>
-        <li><span>L'urine qui parle : bandelette, sédiment et origine du saignement</span><span class="min">40 min</span></li>
-        <li><span>La démarche clinique : entrevue, examen, formulation, tests, orientation</span><span class="min">45 min</span></li>
-        <li><span>Glomérulonéphrites</span><span class="min">45 min</span></li>
-        <li><span>Lithiase urinaire : lithogenèse, colique, expulsion, prévention</span><span class="min">45 min</span></li>
-        <li><span>Cancers du rein et de la vessie</span><span class="min">45 min</span></li>
-        <li><span>Prostate : HBP, cancer, APS et toucher rectal</span><span class="min">40 min</span></li>
-        <li><span>Trauma génito-urinaire</span><span class="min">40 min</span></li>
-        <li><span>Infection, inflammation et causes hématologiques</span><span class="min">30 min</span></li>
-        <li><span>Le patient, les mots, et la décision</span><span class="min">45 min</span></li>
-      </ol>
-    </details>
-  </article>
-
-  <article class="card">
-    <p class="week">Semaine 2</p>
-    <h2>Œdème (hyper et hyponatrémie)</h2>
-    <p class="muted">Où est l'eau et pourquoi elle bouge : compartiments et forces de Starling, RAA-ADH-BNP, anasarque, dysnatrémies, diurétiques.</p>
-    <div class="chips">
-      <span class="chip">10 modules</span>
-      <span class="chip">7 h 35</span>
-      <span class="chip">examen de synthèse</span>
-    </div>
-    <div class="actions">
-      <a class="btn primary" href="msp216/s2-oedeme.html">Ouvrir la plateforme →</a>
-      <a class="btn" href="msp216/s2-synthese.html">Synthèse par objectifs</a>
-    </div>
-    <details>
-      <summary>Les 10 modules</summary>
-      <ol class="mods">
-        <li><span>Où est l'eau : compartiments, osmose, Starling</span><span class="min">45 min</span></li>
-        <li><span>Les trois régulateurs : RAA, ADH, BNP</span><span class="min">45 min</span></li>
-        <li><span>Pourquoi on enfle : mécanismes de l'œdème et les quatre grandes hypervolémies</span><span class="min">45 min</span></li>
-        <li><span>Une jambe enflée : unilatéral ou bilatéral</span><span class="min">40 min</span></li>
-        <li><span>L'anasarque : la démarche complète</span><span class="min">45 min</span></li>
-        <li><span>L'hyponatrémie : l'algorithme en deux temps</span><span class="min">45 min</span></li>
-        <li><span>L'hypernatrémie et le diabète insipide</span><span class="min">40 min</span></li>
-        <li><span>Diurétiques et correction : agir sans nuire</span><span class="min">45 min</span></li>
-        <li><span>Le patient, les mots et l'équipe</span><span class="min">45 min</span></li>
-        <li class="exam"><span>Examen de synthèse de la semaine 2</span><span class="min">60 min</span></li>
-      </ol>
-    </details>
-  </article>
-
+  <footer>
+    <p>Chaque plateforme garde sa progression dans le <code>localStorage</code> du navigateur : elle est propre à l'appareil et au navigateur utilisés, et ne quitte jamais la machine.</p>
+    <p>Matériel d'étude personnel, à usage privé.</p>
+  </footer>
 </div>
 
-<footer>
-  <p>Chaque plateforme garde sa progression dans le <code>localStorage</code> du navigateur : elle est propre à l'appareil et au navigateur utilisés, et ne quitte jamais la machine.</p>
-  <p>Matériel d'étude personnel, à usage privé.</p>
-</footer>
+<script>
+/* ──────────────────────────────────────────────────────────────────────────
+   AJOUTER UNE SEMAINE : ajouter un objet à la fin de WEEKS, rien d'autre.
+   Les compteurs de l'en-tête et des cartes se calculent tout seuls.
+   modules : ["titre du module", minutes] — ajouter "examen" en 3e position
+   pour le module d'examen de synthèse.
+   ────────────────────────────────────────────────────────────────────────── */
+const COURSE = { code:"MSP216", name:"Néphrologie et urologie" };
 
-</div>
+const WEEKS = [
+  {
+    week: 1,
+    title: "Hématurie",
+    blurb: "Du rein qui filtre aux urines rouges : glomérulonéphrites, lithiase, cancers du rein et de la vessie, prostate, trauma génito-urinaire.",
+    platform: "msp216/s1-hematurie.html",
+    synthese: "msp216/s1-synthese.html",
+    modules: [
+      ["Le rein qui filtre", 40],
+      ["L'urine qui parle : bandelette, sédiment et origine du saignement", 40],
+      ["La démarche clinique : entrevue, examen, formulation, tests, orientation", 45],
+      ["Glomérulonéphrites", 45],
+      ["Lithiase urinaire : lithogenèse, colique, expulsion, prévention", 45],
+      ["Cancers du rein et de la vessie", 45],
+      ["Prostate : HBP, cancer, APS et toucher rectal", 40],
+      ["Trauma génito-urinaire", 40],
+      ["Infection, inflammation et causes hématologiques", 30],
+      ["Le patient, les mots, et la décision", 45]
+    ]
+  },
+  {
+    week: 2,
+    title: "Œdème (hyper et hyponatrémie)",
+    blurb: "Où est l'eau et pourquoi elle bouge : compartiments et forces de Starling, RAA-ADH-BNP, anasarque, dysnatrémies, diurétiques.",
+    platform: "msp216/s2-oedeme.html",
+    synthese: "msp216/s2-synthese.html",
+    modules: [
+      ["Où est l'eau : compartiments, osmose, Starling", 45],
+      ["Les trois régulateurs : RAA, ADH, BNP", 45],
+      ["Pourquoi on enfle : mécanismes de l'œdème et les quatre grandes hypervolémies", 45],
+      ["Une jambe enflée : unilatéral ou bilatéral", 40],
+      ["L'anasarque : la démarche complète", 45],
+      ["L'hyponatrémie : l'algorithme en deux temps", 45],
+      ["L'hypernatrémie et le diabète insipide", 40],
+      ["Diurétiques et correction : agir sans nuire", 45],
+      ["Le patient, les mots et l'équipe", 45],
+      ["Examen de synthèse de la semaine 2", 60, "examen"]
+    ]
+  }
+];
+
+/* ── rendu ────────────────────────────────────────────────────────────── */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mins = ms => ms.reduce((t, m) => t + m[1], 0);
+const dur = m => { const h = Math.floor(m / 60), r = m % 60;
+  return h ? (r ? h + " h " + String(r).padStart(2, "0") : h + " h") : r + " min"; };
+const plural = (n, w) => n + " " + w + (n > 1 ? "s" : "");
+
+document.getElementById("eyebrow").textContent = COURSE.code + " · " + COURSE.name;
+
+document.getElementById("totals").innerHTML = [
+  plural(WEEKS.length, "semaine"),
+  WEEKS.reduce((t, w) => t + w.modules.length, 0) + " modules",
+  "≈ " + dur(WEEKS.reduce((t, w) => t + mins(w.modules), 0))
+].map(c => '<span class="chip">' + esc(c) + "</span>").join("");
+
+document.getElementById("cards").insertAdjacentHTML("beforeend", WEEKS.map(w => {
+  const hasExam = w.modules.some(m => m[2] === "examen");
+  const lo = Math.min(...w.modules.map(m => m[1])), hi = Math.max(...w.modules.map(m => m[1]));
+  const chips = [
+    w.modules.length + " modules",
+    dur(mins(w.modules)),
+    hasExam ? "examen de synthèse" : lo + "-" + hi + " min / module"
+  ];
+  const links = ['<a class="btn primary" href="' + esc(w.platform) + '">Ouvrir la plateforme →</a>'];
+  if (w.synthese) links.push('<a class="btn" href="' + esc(w.synthese) + '">Synthèse par objectifs</a>');
+  return '<article class="card">' +
+    '<p class="week">Semaine ' + esc(w.week) + "</p>" +
+    "<h2>" + esc(w.title) + "</h2>" +
+    '<p class="muted">' + esc(w.blurb) + "</p>" +
+    '<div class="chips">' + chips.map(c => '<span class="chip">' + esc(c) + "</span>").join("") + "</div>" +
+    '<div class="actions">' + links.join("") + "</div>" +
+    "<details><summary>Les " + w.modules.length + ' modules</summary><ol class="mods">' +
+      w.modules.map(m => '<li class="' + (m[2] === "examen" ? "exam" : "") + '"><span>' +
+        esc(m[0]) + '</span><span class="min">' + m[1] + " min</span></li>").join("") +
+    "</ol></details></article>";
+}).join(""));
+</script>
 </body></html>
