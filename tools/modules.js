@@ -26,7 +26,11 @@ while ((m = re.exec(src)) !== null) {
   const head = m[2];
   const minutes = (head.match(/minutes:\s*(\d+)/) || [, "?"])[1];
   const kind = (head.match(/kind:"([^"]*)"/) || [, ""])[1];
-  mods.push({ num: +m[1], minutes, kind, title: m[3].replace(/\\"/g, '"') });
+  /* L'ordre d'affichage vient du champ num, pas de l'identifiant du fichier : quand un module
+     est scindé en cours de semaine, le nouveau prend le prochain nom de fichier libre (m9.js)
+     avec le num qui le place au bon endroit (num:2). Trier sur m(\d+) le mettait en dernier. */
+  const num = +((head.match(/\bnum:\s*(\d+)/) || [, m[1]])[1]);
+  mods.push({ num, file: +m[1], minutes, kind, title: m[3].replace(/\\"/g, '"') });
 }
 if (!mods.length) { console.error("aucun module trouvé — vérifier le fichier"); process.exit(1); }
 

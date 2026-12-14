@@ -255,6 +255,19 @@ details.fold > div{padding:0 16px 16px}
 select{font:inherit;font-size:14px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
 .tbl select{width:100%;min-width:120px}
 .case,.case>div,.card>div{min-width:0}
+/* Ajout MSP216 semaine 3 : etiquette APP / APE sur la carte d'un module, selon les colonnes
+   des objectifs qu'il couvre. Affichee par engine.js quand le module declare m.tag. */
+.modcard .pill.tag{margin-left:6px;background:var(--accent-soft);color:var(--accent);font-weight:700;letter-spacing:.04em}
+/* Correctif MSP216 semaine 3 : débordement horizontal sur téléphone.
+   1. Un enfant de grille garde min-width:auto par défaut et refuse de rétrécir sous sa
+      largeur de contenu, ce qui élargit toute la page (débordement classique des grilles).
+   2. Un tableau porte min-width:480px pour rester lisible et doit défiler DANS son conteneur,
+      ce qui exige que le conteneur, lui, ne dépasse pas la largeur disponible. */
+/* Cause reelle : .lab td.v porte white-space:nowrap, donc un tableau de bilan ne peut pas
+   retrecir ; place dans une grille, il elargit toute la page. Il faut donc que son conteneur
+   soit borne a la largeur disponible, et que les elements de grille puissent retrecir. */
+.step *, .card *{min-width:0}
+.lab, .tbl{max-width:100%}
 
 /* Ajout MSP214 : mise en forme de l'étape « Leçon » (tutoriel de zéro). Seules les variables du thème sont utilisées. */
 .lesson{max-width:72ch;line-height:1.65;min-width:0;width:100%}
@@ -6376,7 +6389,7 @@ function renderHub(){
   const grid=h("div",{class:"modgrid",style:"margin-top:20px"});
   order.forEach(id=>{ const m=MSP.mods[id]; const sum=modSummary(m); const pctDone=Math.round(sum.doneN/sum.total*100);
     const status = sum.post ? `Vérification ${pct(sum.post)}${sum.pre?` (prétest ${pct(sum.pre)})`:""}` : sum.started ? `${sum.doneN}/${sum.total} étapes` : "Pas commencé";
-    grid.append(h("a",{class:"modcard",href:"#/"+id}, h("span",{class:"num"},`Module ${m.num} · ~${m.minutes||40} min`), h("h3",{},m.short||m.title), h("p",{class:"muted",style:"font-size:14px"},m.blurb||""), h("div",{class:"prog"},h("i",{style:`width:${pctDone}%`})), h("span",{class:"pill st"},status))); });
+    grid.append(h("a",{class:"modcard",href:"#/"+id}, h("span",{class:"num"},`Module ${m.num} · ~${m.minutes||40} min`), (m.tag?h("span",{class:"pill tag"},m.tag):null), h("h3",{},m.short||m.title), h("p",{class:"muted",style:"font-size:14px"},m.blurb||""), h("div",{class:"prog"},h("i",{style:`width:${pctDone}%`})), h("span",{class:"pill st"},status))); });
   page.append(h("h2",{style:"margin:28px 0 12px"},"Les modules"), grid);
   // objective map
   const objMap={}; order.forEach(id=>(MSP.mods[id].objs||[]).forEach(o=>{ (objMap[o]=objMap[o]||[]).push(id); }));
