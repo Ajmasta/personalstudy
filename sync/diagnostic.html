@@ -28,6 +28,9 @@ tr:last-child td{border-bottom:0}
 .pull{color:var(--amber);font-weight:700}
 .stuck{color:var(--bad);font-weight:700}
 .scroll{overflow-x:auto}
+button.danger{font:inherit;cursor:pointer;border:1px solid var(--bad);background:transparent;color:var(--bad);border-radius:999px;padding:7px 16px;min-height:38px;font-weight:700}
+button.danger:hover:not(:disabled){background:var(--bad);color:var(--bg)}
+button.danger:disabled{opacity:.6;cursor:default}
 code{font-family:var(--mono);font-size:12.5px}
 </style></head><body>
 <div class="wrap">
@@ -132,7 +135,9 @@ if (!db) {
       "</tr></thead><tbody>" + legacy.sort((a,b) => a.id.localeCompare(b.id)).map(d =>
         '<tr><td class="m">' + esc(d.id) + '</td><td class="m">' +
         when(d.raw && d.raw.updatedAt) + '</td><td class="m">' + size(d.state) + "</td></tr>"
-      ).join("") + "</tbody></table></div>");
+      ).join("") + "</tbody></table></div>" +
+      '<p><button id="wipe" class="danger" type="button">Effacer ces ' + legacy.length +
+      " document(s)</button> <span id=\"wipemsg\" class=\"muted\"></span></p>");
   }
 
   const q = Object.values(db.pending ? db.pending() : {});
@@ -147,6 +152,32 @@ if (!db) {
     "chargement d'une semaine, un module n'est repris de l'espace distant que si son " +
     "<code>updatedAt</code> y est plus récent, et l'appareil republie ceux dont il a une version " +
     "plus récente. Les deux sens sont désormais couverts.</p>";
+
+  /* Effacement de l'ancien espace : deux clics, et seulement celui-là. */
+  const wipe = document.getElementById("wipe"), msg = document.getElementById("wipemsg");
+  if (wipe) {
+    let armed = false;
+    wipe.addEventListener("click", async () => {
+      if (!armed) {
+        armed = true;
+        wipe.textContent = "Confirmer : effacer " + legacy.length + " document(s)";
+        msg.textContent = "Ces documents ne sont plus lus. Irréversible.";
+        return;
+      }
+      wipe.disabled = true;
+      wipe.textContent = "Effacement…";
+      try {
+        const gone = await db.deleteLegacy();
+        msg.textContent = gone.length + " document(s) effacé(s) : " + gone.join(", ") +
+          ". Rechargez pour vérifier.";
+        wipe.textContent = "Effacé";
+      } catch (e) {
+        wipe.disabled = false;
+        wipe.textContent = "Réessayer";
+        msg.textContent = "Échec : " + e.message;
+      }
+    });
+  }
 }
 </script>
 </body></html>

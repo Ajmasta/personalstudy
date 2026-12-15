@@ -279,6 +279,18 @@ async function start() {
       const snap = await store.getDocs(store.collection(fs, "users", user.uid, "progress"));
       return snap.docs.map(d => ({ id: d.id, raw: d.data(), state: dec(d.data()) }));
     },
+    /* Efface l'ancien espace à plat, et lui seul : le chemin est écrit en dur,
+       il ne peut pas désigner users/<uid>/weeks/... Relit avant d'effacer, et
+       rend la liste de ce qui est parti. */
+    deleteLegacy: async () => {
+      const snap = await store.getDocs(store.collection(fs, "users", user.uid, "progress"));
+      const gone = [];
+      for (const d of snap.docs) {
+        await store.deleteDoc(store.doc(fs, "users", user.uid, "progress", d.id));
+        gone.push(d.id);
+      }
+      return gone;
+    },
     pending
   };
 
