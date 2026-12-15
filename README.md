@@ -26,8 +26,20 @@ En bref : copier les deux HTML dans `msp216/`, ajouter un objet au manifeste `WE
 
 | Commande | Rôle |
 | --- | --- |
+| `node tools/webify.js <src> <dest>` | copie une plateforme dans le site en activant la synchro |
 | `node tools/modules.js <plateforme.html>` | extrait la liste des modules au format du manifeste |
 | `node tools/check.js` | valide le manifeste et les liens avant de pousser |
+
+## Synchronisation entre appareils
+
+Connexion avec un compte Google : la progression se retrouve alors sur tous les appareils
+de la même personne, et chacun ne voit que la sienne (`users/<uid>/progress/<module>` dans
+Firestore, cloisonné par [`firestore.rules`](firestore.rules)). La fusion se fait module
+par module, le `updatedAt` le plus récent gagne.
+
+Les clés du projet vont dans [`sync/firebase-config.js`](sync/firebase-config.js) ; tant
+qu'elles valent `null`, le site marche normalement avec une progression locale. Ces clés
+sont publiques par conception — ce sont les règles Firestore qui protègent les données.
 
 ## Publication
 

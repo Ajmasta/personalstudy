@@ -296,6 +296,19 @@ select{font:inherit;font-size:14px;padding:6px 8px;border-radius:6px;border:1px 
 .lesson .recall ul{margin:.3em 0 0 1.1em}
 
 </style></head><body>
+<!-- msp-sync -->
+<script>
+/* Crée window.claude avant que le moteur ne démarre : il attendra cette promesse.
+   Le module ci-dessous la résout — avec un db Firestore si quelqu'un est connecté,
+   avec null sinon, et la plateforme garde alors sa progression en local. */
+window.__mspSync = (function () {
+  var done; var p = new Promise(function (r) { done = r; });
+  window.claude = { use: function (n) { return n === "db" ? p : Promise.resolve(null); } };
+  return { resolve: done };
+})();
+</script>
+<script type="module" src="../sync/firebase-sync.js"></script>
+<!-- /msp-sync -->
 <div class="wrap" id="page"><p class="muted">Chargement…</p></div>
 <script id="core">
 /* Loaded first: shared helpers that module data files use at definition time. */
@@ -303,7 +316,7 @@ window.MSP = window.MSP || {}; MSP.mods = MSP.mods || {};
 MSP.REF={hcg:["β-hCG","0-5 UI/L"],tsh:["TSH","0,35-3,50 mUI/L"],t4l:["T4 libre","9-19 pmol/L"],prl:["Prolactine","< 25 µg/L"],fsh:["FSH","fol. 3,5-12,5 UI/L"],lh:["LH","fol. 2,4-12,6 UI/L"],e2:["Estradiol","fol. 98-571 pmol/L"],mpa:["Test au MPA",""],tt:["Testostérone totale","0,7-2,8 nmol/L"],dheas:["DHEAS","2,7-9,5 µmol/L"],ohp:["17-OHP (8 h, phase folliculaire)","< 6 nmol/L"],amh:["AMH",""],cortu:["Cortisol libre urinaire 24 h","selon le labo"],cort:["Cortisol 8 h","selon le labo"],gaj:["Glycémie à jeun","< 5,6 mmol/L"],hba1c:["HbA1c","< 6,0 %"],igf1:["IGF-1","selon l'âge"],creat:["Créatinine","45-90 µmol/L"],shbg:["SHBG",""],tl:["Testostérone libre",""]};
 MSP.lab=function(o){ return Object.entries(o).map(([k,v])=>{ const [val,flag]=Array.isArray(v)?v:[v,""]; const r=MSP.REF[k]||[k,""]; return [r[0], val, r[1], flag]; }); };
 
-MSP.STANDALONE=true;
+MSP.STANDALONE=false;
 </script>
 <script id="course">
 /* MSP216 — Semaine 1 — Hématurie : configuration du cours */

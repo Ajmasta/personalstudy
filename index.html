@@ -49,6 +49,10 @@ ol.mods .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-spa
 ol.mods li.exam{color:var(--accent);font-weight:700}
 footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:13.5px;color:var(--muted)}
 footer code{font-family:var(--mono);font-size:12.5px}
+#auth{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+#auth button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 12px;min-height:32px}
+#auth button:hover{border-color:var(--ink)}
+#auth button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style></head><body>
 <div class="wrap">
   <header class="top">
@@ -56,6 +60,7 @@ footer code{font-family:var(--mono);font-size:12.5px}
     <h1>Plateformes d'apprentissage</h1>
     <p class="lead">Chaque semaine de cours transformée en modules interactifs : lecture, simulateurs, questions et examen de synthèse. La progression se garde dans le navigateur.</p>
     <div class="chips" id="totals"></div>
+    <div id="auth"></div>
   </header>
 
   <div class="cards" id="cards">
@@ -174,4 +179,5 @@ document.getElementById("cards").insertAdjacentHTML("beforeend", WEEKS.map(w => 
     "</ol></details></article>";
 }).join(""));
 </script>
+<script type="module" src="sync/firebase-sync.js"></script>
 </body></html>

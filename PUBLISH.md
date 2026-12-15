@@ -27,33 +27,61 @@ msp216/               un dossier par cours
   s1-synthese.html      sa synthèse par objectifs
   s2-oedeme.html
   s2-synthese.html
-tools/modules.js      extrait la liste des modules d'une plateforme (voir étape 2)
+tools/webify.js       copie une plateforme en activant la synchro (étape 1)
+tools/modules.js      extrait la liste des modules d'une plateforme (étape 2)
+tools/check.js        valide le manifeste et les liens (étape 3)
+sync/firebase-sync.js fournit aux plateformes le `db` par compte Google
+sync/firebase-config.js  les clés du projet Firebase (`null` = synchro éteinte)
+firestore.rules       les règles de sécurité, à coller dans la console Firebase
 .nojekyll             empêche Jekyll de toucher aux fichiers
 ```
 
 ## 1. Copier les deux livrables
 
-Depuis `<COURS>/Plateforme/`, copier **seulement** les deux HTML, sans les renommer
-autrement que ci-dessous. Ne jamais copier `build/`, `.tmpdbg/`, `node_modules/`,
-les `.md`, ni les fichiers de travail.
+Depuis `<COURS>/Plateforme/`, deux fichiers et deux seulement. Ne jamais copier
+`build/`, `.tmpdbg/`, `node_modules/`, les `.md`, ni les fichiers de travail.
 
-| Source | Destination |
-| --- | --- |
-| `MSP216_S3_<theme>.html` | `msp216/s3-<theme>.html` |
-| `MSP216_S3_synthese_par_objectifs.html` | `msp216/s3-synthese.html` |
+| Source | Destination | Comment |
+| --- | --- | --- |
+| `MSP216_S3_<theme>.html` | `msp216/s3-<theme>.html` | `node tools/webify.js` |
+| `MSP216_S3_synthese_par_objectifs.html` | `msp216/s3-synthese.html` | `cp` |
 
 ```bash
-cd /c/Users/Adrien/Documents/Medecine
-P=MSP216/Plateforme && D=personalstudy/msp216
-cp "$P/MSP216_S3_<theme>.html"                   "$D/s3-<theme>.html"
-cp "$P/MSP216_S3_synthese_par_objectifs.html"    "$D/s3-synthese.html"
+cd /c/Users/Adrien/Documents/Medecine/personalstudy
+node tools/webify.js ../MSP216/Plateforme/MSP216_S3_<theme>.html msp216/s3-<theme>.html
+cp ../MSP216/Plateforme/MSP216_S3_synthese_par_objectifs.html msp216/s3-synthese.html
 ```
 
-Le fichier doit être copié **tel quel, octet pour octet** : il est autonome (seules les
-Google Fonts viennent du réseau) et sa `storageKey` le distingue des autres semaines,
-donc la progression ne se mélange pas. Ne rien éditer dedans.
+La plateforme passe par `webify.js` parce que la version en ligne synchronise la
+progression entre appareils (voir §1 bis). Le script ne fait que deux retouches —
+basculer `MSP.STANDALONE` à `false` et injecter deux balises `<script>` juste après
+`<body>` — et il est idempotent : le relancer, sur la source brute comme sur une copie
+déjà transformée, redonne exactement le même fichier. **Ne rien éditer d'autre dedans**,
+et surtout ne pas toucher à `storageKey`, qui sépare les progressions des semaines.
+
+La synthèse par objectifs, elle, est une page statique : simple `cp`.
 
 Pour un nouveau cours : créer `mspXXX/` et adapter `COURSE` dans `index.html`.
+
+## 1 bis. Ce que fait la synchronisation (pour comprendre, rien à faire)
+
+Les plateformes contiennent déjà le code : au chargement elles appellent
+`window.claude.use("db")`, fusionnent la progression distante **module par module**
+(le `updatedAt` le plus récent gagne) puis republient ce qui manquait à distance.
+`sync/firebase-sync.js` leur fournit ce `db`, adossé à Firestore et limité au compte
+Google connecté (`users/<uid>/progress/<module>`), si bien que chaque personne retrouve
+sa propre progression sur tous ses appareils et ne voit jamais celle d'une autre —
+voir `firestore.rules`.
+
+Conséquences pratiques :
+
+- Sans configuration (`sync/firebase-config.js` à `null`) ou sans connexion, le site
+  fonctionne exactement comme avant : progression locale, une puce le dit.
+- La fusion se fait **par module** : avancer sur le module 3 au téléphone et le 5 sur
+  l'ordinateur garde les deux. Seul le même module travaillé des deux côtés en même
+  temps perd un côté.
+- L'état de la révision espacée (`review`) se synchronise de la même façon.
+- Rien à faire de plus pour une nouvelle semaine : `webify.js` s'en occupe.
 
 ## 2. Déclarer la semaine dans `index.html`
 
@@ -152,9 +180,11 @@ de résultats d'Aj, ni rien qui l'identifie.
 >
 > Lis `personalstudy/PUBLISH.md` et suis-le. En résumé :
 >
-> 1. copier les **deux** HTML — la plateforme et la synthèse par objectifs — dans
->    `personalstudy/msp216/`, sous les noms `s3-<theme>.html` et `s3-synthese.html`,
->    sans rien modifier dedans et sans copier `build/`, `.tmpdbg/` ni les `.md` ;
+> 1. publier les **deux** livrables dans `personalstudy/msp216/` :
+>    `node tools/webify.js ../MSP216/Plateforme/MSP216_S3_<theme>.html msp216/s3-<theme>.html`
+>    pour la plateforme (le script active la synchro entre appareils), et un simple `cp`
+>    de la synthèse par objectifs vers `s3-synthese.html`. Ne rien modifier d'autre
+>    dedans, ne pas copier `build/`, `.tmpdbg/` ni les `.md` ;
 > 2. `node tools/modules.js ../MSP216/Plateforme/MSP216_S3_<theme>.html` pour générer le
 >    bloc `modules`, puis ajouter un objet à la fin du manifeste `WEEKS` dans
 >    `index.html` (`week`, `title`, `blurb`, `platform`, `synthese`, `modules`) — ne
