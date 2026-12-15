@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnostic de synchronisation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#F3F5F7;--surface:#FFF;--sunk:#E8ECF0;--ink:#16212B;--muted:#56626E;--line:#D3DAE1;
+  --accent:#9B2C3F;--good:#2E7A57;--bad:#B3261E;--amber:#9A6412;
+  --display:"Newsreader",Georgia,serif;--body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1419;--surface:#171E26;--sunk:#1F2832;--ink:#E5EAEF;
+  --muted:#9AA6B2;--line:#2C3743;--accent:#E07D8F;--good:#5CC492;--bad:#F2867D;--amber:#E2A84C;color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);margin:0;font-size:15px;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:32px 16px 80px}
+.topbar{display:flex;justify-content:flex-end;min-height:44px;margin-bottom:8px}
+h1{font-family:var(--display);font-size:28px;margin:0 0 6px}
+h2{font-family:var(--display);font-size:20px;margin:28px 0 8px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+a{color:inherit}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--surface);
+  border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--sunk)}
+td.m{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.ok{color:var(--good);font-weight:700}
+.pull{color:var(--amber);font-weight:700}
+.stuck{color:var(--bad);font-weight:700}
+.scroll{overflow-x:auto}
+code{font-family:var(--mono);font-size:12.5px}
+</style></head><body>
+<div class="wrap">
+  <div class="topbar"><div id="auth"></div></div>
+  <h1>Diagnostic de synchronisation</h1>
+  <p class="muted">Lecture seule : cette page n'écrit rien, ni en local ni à distance.
+    Elle compare, module par module, ce que cet appareil a gardé et ce qui se trouve dans
+    votre espace Firestore. À ouvrir sur chaque appareil.</p>
+  <div id="out"><p class="muted">Connexion…</p></div>
+</div>
+
+<script type="module" src="firebase-sync.js"></script>
+<script type="module">
+const out = document.getElementById("out");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const when = t => !t ? "—" : new Date(Number(t)).toLocaleString("fr-CA",
+  { year:"2-digit", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" });
+
+/* Les plateformes rangent leur progression sous une clé par semaine. */
+function localWeeks() {
+  const weeks = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!/^msp\d+_/i.test(k)) continue;
+    try { weeks.push({ key: k, P: JSON.parse(localStorage.getItem(k)) || {} }); }
+    catch (e) { weeks.push({ key: k, P: {}, broken: true }); }
+  }
+  return weeks.sort((a, b) => a.key.localeCompare(b.key));
+}
+
+const db = await new Promise(done => {
+  const t0 = Date.now();
+  (function poll() {
+    if (window.__mspDb) return done(window.__mspDb);
+    if (Date.now() - t0 > 15000) return done(null);
+    setTimeout(poll, 250);
+  })();
+});
+
+if (!db) {
+  out.innerHTML = '<p>Pas connecté sur cet appareil — utilisez le bouton en haut à droite, ' +
+    'puis rechargez cette page.</p>';
+} else {
+  const remote = await db.read();                       // users/<uid>/progress/*
+  const byId = new Map(remote.map(d => [d.id, d]));
+  const weeks = localWeeks();
+
+  const head = '<p class="muted">Compte : <code>' + esc(db.email) + '</code> · ' +
+    remote.length + ' document(s) dans votre espace · ' + weeks.length +
+    ' semaine(s) présente(s) sur cet appareil.</p>';
+
+  /* Firestore range toute la progression dans une seule collection `progress`,
+     sans distinguer les semaines : un module m2 est donc le m2 de la semaine
+     ouverte en dernier. On montre les deux côtés tels quels. */
+  const rows = [];
+  const seen = new Set();
+  for (const w of weeks) {
+    for (const id of Object.keys(w.P)) {
+      const loc = w.P[id] || {};
+      const rem = byId.get(id);
+      seen.add(id);
+      const lt = Number(loc.updatedAt) || 0;
+      const rt = rem ? (Number(rem.raw && rem.raw.updatedAt) || 0) : 0;
+      let verdict, cls;
+      if (!rem)            { verdict = "jamais montée — sera poussée au prochain chargement"; cls = "pull"; }
+      else if (rt > lt)    { verdict = "la version distante est plus récente — sera récupérée"; cls = "pull"; }
+      else if (lt > rt)    { verdict = "cet appareil garde la sienne et ne la pousse PAS"; cls = "stuck"; }
+      else                 { verdict = "à jour"; cls = "ok"; }
+      rows.push('<tr><td class="m">' + esc(w.key.replace(/^msp\d+_/, "").replace(/_v\d+$/, "")) +
+        '</td><td class="m">' + esc(id) +
+        '</td><td class="m">' + when(lt) + '</td><td class="m">' + when(rt) +
+        '</td><td class="m">' + (JSON.stringify(loc).length) + " o / " +
+        (rem ? JSON.stringify(rem.state).length : 0) + ' o</td><td class="' + cls + '">' +
+        esc(verdict) + "</td></tr>");
+    }
+  }
+  for (const d of remote) {
+    if (seen.has(d.id)) continue;
+    rows.push('<tr><td class="m">—</td><td class="m">' + esc(d.id) +
+      '</td><td class="m">—</td><td class="m">' + when(d.raw && d.raw.updatedAt) +
+      '</td><td class="m">0 o / ' + JSON.stringify(d.state).length +
+      ' o</td><td class="pull">absente ici — sera récupérée</td></tr>');
+  }
+
+  /* Le moteur écrit progress/<module> sans préfixe de semaine : si deux semaines
+     présentes ici portent les mêmes identifiants de module, elles se partagent
+     les mêmes documents distants. C'est le défaut à repérer en premier. */
+  const ids = {};
+  for (const w of weeks) for (const id of Object.keys(w.P)) (ids[id] = ids[id] || new Set()).add(w.key);
+  const clashes = Object.entries(ids).filter(([, set]) => set.size > 1).map(([id]) => id);
+  const banner = clashes.length
+    ? '<p class="stuck">⚠ ' + clashes.length + ' identifiant(s) de module (' +
+      esc(clashes.slice(0, 12).join(", ")) + ') appartiennent à plusieurs semaines sur cet appareil, ' +
+      "alors que l'espace distant n'en garde qu'un document par identifiant : ces semaines " +
+      "s'écrasent mutuellement à distance.</p>"
+    : "";
+
+  out.innerHTML = head + banner + '<div class="scroll"><table><thead><tr>' +
+    "<th>Semaine (clé locale)</th><th>Module</th><th>Local, modifié le</th>" +
+    "<th>Distant, modifié le</th><th>Taille locale / distante</th><th>Ce que fera la fusion</th>" +
+    "</tr></thead><tbody>" + rows.join("") + "</tbody></table></div>" +
+    '<h2>Comment lire</h2><p class="muted">La fusion du moteur se fait par module et par horodatage : ' +
+    "au chargement, un module n'est repris de l'espace distant que si son <code>updatedAt</code> y est " +
+    "plus récent. Une ligne en rouge est donc un module que cet appareil refuse de mettre à jour " +
+    "<em>et</em> ne republie pas : c'est exactement le cas qui bloque une semaine sur un seul appareil.</p>";
+}
+</script>
+</body></html>

@@ -9,6 +9,8 @@
    Chaque personne ne voit donc que sa propre progression, sur tous ses
    appareils. Voir firestore.rules.
 
+   Il dessine aussi le bouton de compte, en haut à droite de chaque page.
+
    Chargé par le petit script classique injecté dans chaque page (tools/webify.js),
    qui crée `window.claude` avant que le moteur ne démarre et nous laisse
    résoudre la promesse plus tard. */
@@ -19,51 +21,131 @@ const V = "11.6.0";
 const CDN = "https://www.gstatic.com/firebasejs/" + V + "/firebase-";
 const resolveDb = (window.__mspSync && window.__mspSync.resolve) || (() => {});
 
-const state = { status: "off", email: null, signIn: null, signOut: null };
+const state = { status: "off", email: null, photo: null, signIn: null, signOut: null };
 
-/* ── interface : une puce dans l'en-tête (#auth) ou en bas à droite ───────── */
-function chip() {
-  let el = document.getElementById("auth");
-  if (!el) {
-    el = document.createElement("div");
-    el.id = "auth";
-    el.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:50;" +
-      "font:12px/1.4 system-ui,sans-serif;display:flex;gap:8px;align-items:center;" +
-      "background:rgba(127,127,127,.12);backdrop-filter:blur(6px);padding:6px 10px;" +
-      "border-radius:999px;max-width:min(92vw,420px)";
-    document.body.appendChild(el);
+/* ── le bouton de compte ──────────────────────────────────────────────────
+   Dans #auth si la page en a un (la page d'accueil), sinon épinglé en haut à
+   droite (les plateformes, dont le contenu est redessiné à chaque module). */
+
+const STYLE = `
+.msp-auth{display:flex;align-items:center;gap:8px;font:500 13px/1.3 var(--body,system-ui,sans-serif);position:relative}
+.msp-auth__btn{display:inline-flex;align-items:center;gap:8px;font:inherit;cursor:pointer;
+  border:1px solid var(--line,rgba(127,127,127,.35));background:var(--surface,#fff);color:var(--ink,#16212b);
+  border-radius:999px;padding:6px 14px;min-height:38px}
+.msp-auth__btn:hover{border-color:var(--ink,#16212b)}
+.msp-auth__btn:focus-visible{outline:2px solid var(--accent,#9b2c3f);outline-offset:2px}
+.msp-auth__btn--in{background:var(--ink,#16212b);color:var(--bg,#fff);border-color:var(--ink,#16212b);font-weight:700}
+.msp-auth__av{width:24px;height:24px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:var(--accent,#9b2c3f);color:#fff;font-weight:700;font-size:12px;overflow:hidden}
+.msp-auth__av img{width:100%;height:100%;object-fit:cover;display:block}
+.msp-auth__who{max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msp-auth__menu{position:absolute;top:calc(100% + 8px);right:0;z-index:1;min-width:230px;display:grid;gap:10px;
+  background:var(--surface,#fff);color:var(--ink,#16212b);border:1px solid var(--line,rgba(127,127,127,.35));
+  border-radius:12px;padding:14px;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.msp-auth__menu p{margin:0;font-size:12.5px;opacity:.75;word-break:break-all}
+.msp-auth[hidden]{display:none}
+.msp-auth--pinned{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:12px;z-index:20}
+.msp-auth--pinned .msp-auth__btn{backdrop-filter:blur(8px)}
+@media (max-width:520px){ .msp-auth--pinned .msp-auth__who{display:none}
+  .msp-auth--pinned .msp-auth__btn{padding:5px 8px} }
+`;
+
+let box = null;
+
+function mount() {
+  if (box) return box;
+  const css = document.createElement("style");
+  css.textContent = STYLE;
+  document.head.appendChild(css);
+
+  box = document.getElementById("auth");
+  if (box) box.className = "msp-auth";
+  else {
+    box = document.createElement("div");
+    box.className = "msp-auth msp-auth--pinned";
+    document.body.appendChild(box);
   }
-  return el;
+  return box;
+}
+
+function avatar() {
+  const av = document.createElement("span");
+  av.className = "msp-auth__av";
+  const url = state.photo;
+  if (url && /^https:\/\//.test(url)) {               // jamais une url non https
+    const img = document.createElement("img");
+    img.referrerPolicy = "no-referrer";
+    img.alt = "";
+    img.src = url;
+    img.addEventListener("error", () => { img.remove(); av.textContent = initial(); });
+    av.appendChild(img);
+  } else av.textContent = initial();
+  return av;
+}
+const initial = () => (state.email || "?").trim().charAt(0).toUpperCase();
+
+function button(label, cls) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "msp-auth__btn" + (cls ? " " + cls : "");
+  b.textContent = label;
+  return b;
 }
 
 function render() {
-  const el = chip();
-  const label = {
-    off:      "Progression : cet appareil (synchro non configurée)",
-    loading:  "Connexion…",
-    out:      "Progression : cet appareil seulement",
-    in:       "Progression synchronisée",
-    error:    "Synchronisation indisponible"
-  }[state.status];
-
+  const el = mount();
   el.textContent = "";
-  const txt = document.createElement("span");
-  txt.textContent = state.status === "in" ? label + " · " + (state.email || "") : label;
-  txt.style.opacity = ".75";
-  el.appendChild(txt);
+  el.hidden = false;
 
-  const act = state.status === "in" ? ["Se déconnecter", state.signOut]
-            : state.status === "out" ? ["Se connecter", state.signIn]
-            : null;
-  if (act && act[1]) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = act[0];
-    b.style.cssText = "font:inherit;cursor:pointer;border:1px solid currentColor;" +
-      "background:transparent;color:inherit;border-radius:999px;padding:2px 10px";
-    b.addEventListener("click", act[1]);
-    el.appendChild(b);
+  if (state.status === "loading") { el.hidden = true; return; }
+
+  if (state.status === "off" || state.status === "error") {
+    const note = document.createElement("span");
+    note.style.opacity = ".7";
+    note.textContent = state.status === "off"
+      ? "Progression : cet appareil (synchro non configurée)"
+      : "Synchronisation indisponible";
+    el.appendChild(note);
+    return;
   }
+
+  if (state.status === "out") {
+    const b = button("Se connecter avec Google");
+    b.addEventListener("click", () => state.signIn && state.signIn());
+    el.appendChild(b);
+    return;
+  }
+
+  /* connecté : avatar + adresse, et un petit menu */
+  const b = button("", "msp-auth__btn--in");
+  b.appendChild(avatar());
+  const who = document.createElement("span");
+  who.className = "msp-auth__who";
+  who.textContent = state.email || "Mon compte";
+  b.appendChild(who);
+  b.setAttribute("aria-expanded", "false");
+  el.appendChild(b);
+
+  let menu = null;
+  const close = () => { if (menu) { menu.remove(); menu = null; b.setAttribute("aria-expanded", "false"); } };
+  b.addEventListener("click", e => {
+    e.stopPropagation();
+    if (menu) return close();
+    menu = document.createElement("div");
+    menu.className = "msp-auth__menu";
+    const p = document.createElement("p");
+    p.textContent = "Connecté comme " + (state.email || "") +
+      " · la progression suit ce compte sur tous vos appareils.";
+    menu.appendChild(p);
+    const out = button("Se déconnecter");
+    out.addEventListener("click", () => state.signOut && state.signOut());
+    menu.appendChild(out);
+    menu.addEventListener("click", ev => ev.stopPropagation());
+    el.appendChild(menu);
+    b.setAttribute("aria-expanded", "true");
+  });
+  document.addEventListener("click", close);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
 }
 
 /* ── pas de configuration : on s'arrête là, le site reste utilisable ──────── */
@@ -122,6 +204,7 @@ async function start() {
 
   state.status = "in";
   state.email = user.email || user.uid.slice(0, 6);
+  state.photo = user.photoURL || null;
   render();
 
   /* Le `db` attendu par le moteur : seulement ce qu'il appelle, et toujours
@@ -137,6 +220,14 @@ async function start() {
     if (!d) return null;
     if (typeof d.json !== "string") return d;
     try { return JSON.parse(d.json); } catch (e) { return null; }
+  };
+
+  window.__mspDb = {                 // utilisé par sync/diagnostic.html, en lecture
+    uid: user.uid, email: state.email,
+    read: async () => {
+      const snap = await store.getDocs(store.collection(fs, ...base, "progress"));
+      return snap.docs.map(d => ({ id: d.id, raw: d.data(), state: dec(d.data()) }));
+    }
   };
 
   resolveDb({
