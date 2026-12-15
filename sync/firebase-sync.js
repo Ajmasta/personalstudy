@@ -39,7 +39,7 @@ function chip() {
 function render() {
   const el = chip();
   const label = {
-    off:      "Progression : cet appareil seulement",
+    off:      "Progression : cet appareil (synchro non configurée)",
     loading:  "Connexion…",
     out:      "Progression : cet appareil seulement",
     in:       "Progression synchronisée",
