@@ -1,0 +1,140 @@
+{
+  "msp216_s1_hematurie_v1": {
+    "label": "Semaine 1 — Hématurie",
+    "page": "msp216/s1-hematurie.html",
+    "modules": {
+      "m1": {
+        "num": 1,
+        "title": "Le rein qui filtre"
+      },
+      "m2": {
+        "num": 2,
+        "title": "L'urine qui parle : bandelette, sédiment et origine du saignement"
+      },
+      "m3": {
+        "num": 3,
+        "title": "La démarche clinique : entrevue, examen, formulation, tests, orientation"
+      },
+      "m4": {
+        "num": 4,
+        "title": "Glomérulonéphrites"
+      },
+      "m5": {
+        "num": 5,
+        "title": "Lithiase urinaire : lithogenèse, colique, expulsion, prévention"
+      },
+      "m6": {
+        "num": 6,
+        "title": "Cancers du rein et de la vessie"
+      },
+      "m7": {
+        "num": 7,
+        "title": "Prostate : HBP, cancer, APS et toucher rectal"
+      },
+      "m8": {
+        "num": 8,
+        "title": "Trauma génito-urinaire"
+      },
+      "m9": {
+        "num": 9,
+        "title": "Infection, inflammation et causes hématologiques"
+      },
+      "m10": {
+        "num": 10,
+        "title": "Le patient, les mots, et la décision"
+      }
+    }
+  },
+  "msp216_s2_oedeme_v1": {
+    "label": "Semaine 2 — Œdème (hyper et hyponatrémie)",
+    "page": "msp216/s2-oedeme.html",
+    "modules": {
+      "m1": {
+        "num": 1,
+        "title": "Où est l'eau : compartiments, osmose, Starling"
+      },
+      "m2": {
+        "num": 2,
+        "title": "Les trois régulateurs : RAA, ADH, BNP"
+      },
+      "m3": {
+        "num": 3,
+        "title": "Pourquoi on enfle : mécanismes de l'œdème et les quatre grandes hypervolémies"
+      },
+      "m4": {
+        "num": 4,
+        "title": "Une jambe enflée : unilatéral ou bilatéral"
+      },
+      "m5": {
+        "num": 5,
+        "title": "L'anasarque : la démarche complète"
+      },
+      "m6": {
+        "num": 6,
+        "title": "L'hyponatrémie : l'algorithme en deux temps"
+      },
+      "m7": {
+        "num": 7,
+        "title": "L'hypernatrémie et le diabète insipide"
+      },
+      "m8": {
+        "num": 8,
+        "title": "Diurétiques et correction : agir sans nuire"
+      },
+      "m9": {
+        "num": 9,
+        "title": "Le patient, les mots et l'équipe"
+      },
+      "m10": {
+        "num": 10,
+        "title": "Examen de synthèse de la semaine 2"
+      }
+    }
+  },
+  "msp216_s3_insuffisance_renale_v1": {
+    "label": "Semaine 3 — Insuffisance rénale aigüe ou chronique",
+    "page": "msp216/s3-insuffisance-renale.html",
+    "modules": {
+      "m1": {
+        "num": 1,
+        "title": "Le rein qui filtre"
+      },
+      "m2": {
+        "num": 3,
+        "title": "L'urine : analyse, protéinurie, et ce qu'elles disent du rein"
+      },
+      "m3": {
+        "num": 4,
+        "title": "L'insuffisance rénale aigüe : les trois portes"
+      },
+      "m4": {
+        "num": 5,
+        "title": "Les médicaments qui abîment le rein"
+      },
+      "m5": {
+        "num": 6,
+        "title": "L'insuffisance rénale chronique : définir, dépister, ralentir"
+      },
+      "m6": {
+        "num": 7,
+        "title": "Potassium, acidose et ECG : les deux urgences métaboliques"
+      },
+      "m7": {
+        "num": 8,
+        "title": "Calcium, phosphate, os et anémie"
+      },
+      "m8": {
+        "num": 9,
+        "title": "Suppléance, transplantation, et parler au patient"
+      },
+      "m9": {
+        "num": 2,
+        "title": "Mesurer la filtration : créatinine, formules et stades"
+      },
+      "m10": {
+        "num": 10,
+        "title": "Examen de synthèse"
+      }
+    }
+  }
+}

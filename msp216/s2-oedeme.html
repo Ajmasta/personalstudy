@@ -6476,7 +6476,7 @@ route();
       snap.docs.forEach(d=>{ const remote=d.data(); if(!remote) return; const loc=P[d.id]; if(!loc || (remote.updatedAt||0) > (loc.updatedAt||0)){ P[d.id]=JSON.parse(JSON.stringify(remote)); changed=true; } });
       if(changed){ saveLocal(); route(); }
       // push local-only modules up
-      Object.keys(P).forEach(k=>{ if(!snap.docs.find(d=>d.id===k)) flush(k); });
+      Object.keys(P).forEach(k=>{ const rd=snap.docs.find(d=>d.id===k); const lt=Number((P[k]||{}).updatedAt)||0, rt=rd?(Number((rd.data()||{}).updatedAt)||0):-1; if(lt>rt) flush(k); });
       note("Progression enregistrée dans votre espace.");
     }
   }catch(e){ note("Progression gardée sur cet appareil seulement."); }

@@ -45,6 +45,7 @@ const out = document.getElementById("out");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const when = t => !t ? "—" : new Date(Number(t)).toLocaleString("fr-CA",
   { year:"2-digit", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" });
+const size = v => JSON.stringify(v == null ? null : v).length + " o";
 
 /* Les plateformes rangent leur progression sous une clé par semaine. */
 function localWeeks() {
@@ -53,10 +54,17 @@ function localWeeks() {
     const k = localStorage.key(i);
     if (!/^msp\d+_/i.test(k)) continue;
     try { weeks.push({ key: k, P: JSON.parse(localStorage.getItem(k)) || {} }); }
-    catch (e) { weeks.push({ key: k, P: {}, broken: true }); }
+    catch (e) { weeks.push({ key: k, P: {} }); }
   }
   return weeks.sort((a, b) => a.key.localeCompare(b.key));
 }
+
+const map = await fetch("modules-map.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const label = k => (map[k] && map[k].label) || k;
+const mod = (k, id) => {
+  const m = map[k] && map[k].modules && map[k].modules[id];
+  return m ? { num: m.num, title: m.title } : { num: null, title: "" };
+};
 
 const db = await new Promise(done => {
   const t0 = Date.now();
@@ -68,71 +76,77 @@ const db = await new Promise(done => {
 });
 
 if (!db) {
-  out.innerHTML = '<p>Pas connecté sur cet appareil — utilisez le bouton en haut à droite, ' +
-    'puis rechargez cette page.</p>';
+  out.innerHTML = "<p>Pas connecté sur cet appareil — utilisez le bouton en haut à droite, " +
+    "puis rechargez cette page.</p>";
 } else {
-  const remote = await db.read();                       // users/<uid>/progress/*
-  const byId = new Map(remote.map(d => [d.id, d]));
   const weeks = localWeeks();
+  const known = Object.keys(map);
+  for (const k of known) if (!weeks.find(w => w.key === k)) weeks.push({ key: k, P: {}, absentLocal: true });
 
-  const head = '<p class="muted">Compte : <code>' + esc(db.email) + '</code> · ' +
-    remote.length + ' document(s) dans votre espace · ' + weeks.length +
-    ' semaine(s) présente(s) sur cet appareil.</p>';
-
-  /* Firestore range toute la progression dans une seule collection `progress`,
-     sans distinguer les semaines : un module m2 est donc le m2 de la semaine
-     ouverte en dernier. On montre les deux côtés tels quels. */
-  const rows = [];
-  const seen = new Set();
+  const sections = [];
   for (const w of weeks) {
-    for (const id of Object.keys(w.P)) {
-      const loc = w.P[id] || {};
-      const rem = byId.get(id);
-      seen.add(id);
-      const lt = Number(loc.updatedAt) || 0;
+    let remote = [];
+    try { remote = await db.readWeek(w.key); } catch (e) { remote = []; }
+    const byId = new Map(remote.map(d => [d.id, d]));
+    const ids = new Set([...Object.keys(w.P), ...byId.keys()]);
+    if (!ids.size) continue;
+
+    const rows = [...ids].map(id => {
+      const loc = w.P[id], rem = byId.get(id);
+      const lt = Number(loc && loc.updatedAt) || 0;
       const rt = rem ? (Number(rem.raw && rem.raw.updatedAt) || 0) : 0;
+      const info = mod(w.key, id);
       let verdict, cls;
-      if (!rem)            { verdict = "jamais montée — sera poussée au prochain chargement"; cls = "pull"; }
-      else if (rt > lt)    { verdict = "la version distante est plus récente — sera récupérée"; cls = "pull"; }
-      else if (lt > rt)    { verdict = "cet appareil garde la sienne et ne la pousse PAS"; cls = "stuck"; }
-      else                 { verdict = "à jour"; cls = "ok"; }
-      rows.push('<tr><td class="m">' + esc(w.key.replace(/^msp\d+_/, "").replace(/_v\d+$/, "")) +
-        '</td><td class="m">' + esc(id) +
+      if (!rem)          { verdict = "pas encore montée — sera poussée au chargement"; cls = "pull"; }
+      else if (!loc)     { verdict = "absente ici — sera récupérée"; cls = "pull"; }
+      else if (rt > lt)  { verdict = "la version distante est plus récente — sera récupérée"; cls = "pull"; }
+      else if (lt > rt)  { verdict = "cet appareil est en avance — sera poussée"; cls = "pull"; }
+      else               { verdict = "à jour"; cls = "ok"; }
+      return { ord: info.num == null ? 99 : info.num, id, html:
+        '<tr><td class="m">' + (info.num == null ? "?" : info.num) + "</td><td>" +
+        esc(info.title || id) + '</td><td class="m">' + esc(id) +
         '</td><td class="m">' + when(lt) + '</td><td class="m">' + when(rt) +
-        '</td><td class="m">' + (JSON.stringify(loc).length) + " o / " +
-        (rem ? JSON.stringify(rem.state).length : 0) + ' o</td><td class="' + cls + '">' +
-        esc(verdict) + "</td></tr>");
-    }
-  }
-  for (const d of remote) {
-    if (seen.has(d.id)) continue;
-    rows.push('<tr><td class="m">—</td><td class="m">' + esc(d.id) +
-      '</td><td class="m">—</td><td class="m">' + when(d.raw && d.raw.updatedAt) +
-      '</td><td class="m">0 o / ' + JSON.stringify(d.state).length +
-      ' o</td><td class="pull">absente ici — sera récupérée</td></tr>');
+        '</td><td class="m">' + (loc ? size(loc) : "—") + " / " + (rem ? size(rem.state) : "—") +
+        '</td><td class="' + cls + '">' + esc(verdict) + "</td></tr>" };
+    }).sort((a, b) => a.ord - b.ord || a.id.localeCompare(b.id));
+
+    sections.push("<h2>" + esc(label(w.key)) + "</h2>" +
+      '<p class="muted"><code>' + esc(w.key) + "</code> · " +
+      Object.keys(w.P).length + " module(s) sur cet appareil, " + remote.length + " à distance.</p>" +
+      '<div class="scroll"><table><thead><tr><th>N°</th><th>Module</th><th>Id</th>' +
+      "<th>Local, modifié le</th><th>Distant, modifié le</th><th>Taille locale / distante</th>" +
+      "<th>Ce que fera la fusion</th></tr></thead><tbody>" +
+      rows.map(r => r.html).join("") + "</tbody></table></div>");
   }
 
-  /* Le moteur écrit progress/<module> sans préfixe de semaine : si deux semaines
-     présentes ici portent les mêmes identifiants de module, elles se partagent
-     les mêmes documents distants. C'est le défaut à repérer en premier. */
-  const ids = {};
-  for (const w of weeks) for (const id of Object.keys(w.P)) (ids[id] = ids[id] || new Set()).add(w.key);
-  const clashes = Object.entries(ids).filter(([, set]) => set.size > 1).map(([id]) => id);
-  const banner = clashes.length
-    ? '<p class="stuck">⚠ ' + clashes.length + ' identifiant(s) de module (' +
-      esc(clashes.slice(0, 12).join(", ")) + ') appartiennent à plusieurs semaines sur cet appareil, ' +
-      "alors que l'espace distant n'en garde qu'un document par identifiant : ces semaines " +
-      "s'écrasent mutuellement à distance.</p>"
+  /* L'ancien espace commun : avant la séparation par semaine, toutes les semaines
+     partageaient progress/<module>. Montré s'il reste quelque chose. */
+  let legacy = [];
+  try { legacy = await db.readLegacy(); } catch (e) { legacy = []; }
+  if (legacy.length) {
+    sections.push("<h2>Ancien espace commun</h2>" +
+      '<p class="muted">Avant la séparation par semaine, toutes les semaines écrivaient dans ' +
+      "<code>progress/&lt;module&gt;</code> et s'y écrasaient. Ces documents ne sont plus lus ; " +
+      "ils restent ici par prudence et peuvent être effacés une fois tout vérifié.</p>" +
+      '<div class="scroll"><table><thead><tr><th>Id</th><th>Modifié le</th><th>Taille</th>' +
+      "</tr></thead><tbody>" + legacy.sort((a,b) => a.id.localeCompare(b.id)).map(d =>
+        '<tr><td class="m">' + esc(d.id) + '</td><td class="m">' +
+        when(d.raw && d.raw.updatedAt) + '</td><td class="m">' + size(d.state) + "</td></tr>"
+      ).join("") + "</tbody></table></div>");
+  }
+
+  const q = Object.values(db.pending ? db.pending() : {});
+  const queue = q.length
+    ? '<p class="stuck">' + q.length + " écriture(s) en attente de réseau : " +
+      esc(q.map(v => v.name + "/" + v.id).join(", ")) + ". Elles repartent au retour de la connexion.</p>"
     : "";
 
-  out.innerHTML = head + banner + '<div class="scroll"><table><thead><tr>' +
-    "<th>Semaine (clé locale)</th><th>Module</th><th>Local, modifié le</th>" +
-    "<th>Distant, modifié le</th><th>Taille locale / distante</th><th>Ce que fera la fusion</th>" +
-    "</tr></thead><tbody>" + rows.join("") + "</tbody></table></div>" +
-    '<h2>Comment lire</h2><p class="muted">La fusion du moteur se fait par module et par horodatage : ' +
-    "au chargement, un module n'est repris de l'espace distant que si son <code>updatedAt</code> y est " +
-    "plus récent. Une ligne en rouge est donc un module que cet appareil refuse de mettre à jour " +
-    "<em>et</em> ne republie pas : c'est exactement le cas qui bloque une semaine sur un seul appareil.</p>";
+  out.innerHTML = '<p class="muted">Compte : <code>' + esc(db.email) + "</code> · cette page lit " +
+    "votre espace semaine par semaine.</p>" + queue + sections.join("") +
+    "<h2>Comment lire</h2><p class=\"muted\">La fusion se fait par module et par horodatage : au " +
+    "chargement d'une semaine, un module n'est repris de l'espace distant que si son " +
+    "<code>updatedAt</code> y est plus récent, et l'appareil republie ceux dont il a une version " +
+    "plus récente. Les deux sens sont désormais couverts.</p>";
 }
 </script>
 </body></html>

@@ -39,6 +39,19 @@ if (flags === 0 && !/STANDALONE\s*=\s*false/.test(html)) {
 }
 html = html.replace(/STANDALONE(\s*=\s*)true/g, "STANDALONE$1false");
 
+/* 1 bis. La fusion du moteur ne republie que les modules absents à distance :
+   un appareil dont la copie est plus récente la garde pour lui et l'espace
+   distant ne la voit jamais. On élargit la règle aux modules plus récents ici. */
+const PUSH_OLD = "Object.keys(P).forEach(k=>{ if(!snap.docs.find(d=>d.id===k)) flush(k); });";
+const PUSH_NEW = "Object.keys(P).forEach(k=>{ const rd=snap.docs.find(d=>d.id===k); " +
+  "const lt=Number((P[k]||{}).updatedAt)||0, rt=rd?(Number((rd.data()||{}).updatedAt)||0):-1; " +
+  "if(lt>rt) flush(k); });";
+if (html.includes(PUSH_OLD)) html = html.replace(PUSH_OLD, PUSH_NEW);
+else if (!html.includes("if(lt>rt) flush(k);")) {
+  console.error("✗ la règle de republication a changé — revoir tools/webify.js");
+  process.exit(1);
+}
+
 /* 2. l'injection, au tout début du body */
 const depth = dest.split(/[\\/]/).length - 1;
 const prefix = "../".repeat(depth);
@@ -63,6 +76,37 @@ html = html.replace(m[0], m[0] + block);
 
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);
+
+/* 3. la carte des modules : le diagnostic en a besoin pour traduire un
+   identifiant (m9) en numéro affiché (module 2) et en titre. */
+const key = (html.match(/storageKey:"([^"]+)"/) || [])[1];
+if (key) {
+  const course = html.match(/COURSE\s*=\s*\{([\s\S]{0,1500}?)\n/);
+  const field = re => ((course && course[1].match(re)) || [, ""])[1];
+  const modules = {};
+  const re = /MSP\.mods\.(m\d+)\s*=\s*\{([\s\S]{0,700}?)title:"((?:[^"\\]|\\.)*)"/g;
+  let mm;
+  while ((mm = re.exec(html)) !== null) {
+    const head = mm[2];
+    modules[mm[1]] = {
+      num: Number((head.match(/num:\s*(\d+)/) || [, 0])[1]) || 0,
+      title: mm[3].replace(/\\"/g, '"')
+    };
+  }
+  const mapPath = path.join(root, "sync", "modules-map.json");
+  let map = {};
+  try { map = JSON.parse(fs.readFileSync(mapPath, "utf8")); } catch (e) { map = {}; }
+  map[key] = {
+    label: "Semaine " + (field(/week:\s*(\d+)/) || "?") + " — " + (field(/title:"([^"]*)"/) || dest),
+    page: dest.replace(/\\/g, "/"),
+    modules
+  };
+  const sorted = {};
+  for (const k of Object.keys(map).sort()) sorted[k] = map[k];
+  fs.mkdirSync(path.dirname(mapPath), { recursive: true });
+  fs.writeFileSync(mapPath, JSON.stringify(sorted, null, 2) + "\n");
+  console.log("  carte des modules : " + Object.keys(modules).length + " entrées pour " + key);
+}
 
 console.log("✓ " + dest + "  (" + Math.round(before / 1024) + " ko → " +
   Math.round(html.length / 1024) + " ko, STANDALONE désactivé, synchro injectée)");

@@ -207,14 +207,26 @@ async function start() {
   state.photo = user.photoURL || null;
   render();
 
-  /* Le `db` attendu par le moteur : seulement ce qu'il appelle, et toujours
-     sous users/<uid>/ — personne ne lit la progression de quelqu'un d'autre.
+  /* Où va la progression.
+
+     Le moteur écrit `progress/<module>`, sans préfixe de semaine, parce qu'il a
+     été pensé pour une page = une semaine. Ici trois semaines partagent une même
+     base et numérotent toutes leurs modules m1…m10 : rangées à plat, elles
+     s'écraseraient l'une l'autre. On les sépare donc par leur `storageKey`, qui
+     les distingue déjà en local :
+
+         users/<uid>/weeks/<semaine>/progress/<module>
 
      L'état d'un module part sérialisé dans un seul champ `json` : Firestore
      refuse les tableaux de tableaux, et l'état des modules en contient. Seul
      `updatedAt` reste un champ à part, puisque c'est lui que le moteur compare
      pour fusionner. Un document écrit autrement (champs à plat) reste lisible. */
-  const base = ["users", user.uid];
+  const weekId =
+    (window.MSP && window.MSP.COURSE && window.MSP.COURSE.storageKey) ||
+    location.pathname.replace(/\.html?$/i, "").replace(/[^a-z0-9]+/gi, "_").replace(/^_+|_+$/g, "") ||
+    "default";
+  const base = ["users", user.uid, "weeks", weekId];
+
   const enc = v => ({ updatedAt: Number(v && v.updatedAt) || 0, json: JSON.stringify(v == null ? null : v) });
   const dec = d => {
     if (!d) return null;
@@ -222,12 +234,52 @@ async function start() {
     try { return JSON.parse(d.json); } catch (e) { return null; }
   };
 
-  window.__mspDb = {                 // utilisé par sync/diagnostic.html, en lecture
-    uid: user.uid, email: state.email,
-    read: async () => {
-      const snap = await store.getDocs(store.collection(fs, ...base, "progress"));
-      return snap.docs.map(d => ({ id: d.id, raw: d.data(), state: dec(d.data()) }));
+  /* Écritures en attente : une coupure réseau ne doit pas perdre un module en
+     silence. On garde les ratées sur l'appareil et on les rejoue au retour. */
+  const PKEY = "msp_sync_pending_v1";
+  const pending = () => { try { return JSON.parse(localStorage.getItem(PKEY)) || {}; } catch (e) { return {}; } };
+  const setPending = o => { try { localStorage.setItem(PKEY, JSON.stringify(o)); } catch (e) {} };
+
+  async function put(name, id, value) {
+    const ref = store.doc(fs, ...base, name, id);
+    const body = enc(value);
+    try {
+      await store.setDoc(ref, body);
+      const q = pending(); if (q[weekId + "|" + name + "/" + id]) { delete q[weekId + "|" + name + "/" + id]; setPending(q); }
+    } catch (e) {
+      const q = pending();
+      q[weekId + "|" + name + "/" + id] = { week: weekId, name, id, body, at: Date.now() };
+      setPending(q);
+      throw e;                                   // le moteur affiche « sur cet appareil »
     }
+  }
+
+  async function retry() {
+    const q = pending();
+    const mine = Object.entries(q).filter(([, v]) => v && v.week === weekId);
+    if (!mine.length) return;
+    for (const [k, v] of mine) {
+      try { await store.setDoc(store.doc(fs, "users", user.uid, "weeks", v.week, v.name, v.id), v.body); delete q[k]; }
+      catch (e) { /* on retentera */ }
+    }
+    setPending(q);
+  }
+  retry();
+  window.addEventListener("online", retry);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) retry(); });
+
+  /* Lecture seule, pour sync/diagnostic.html. */
+  window.__mspDb = {
+    uid: user.uid, email: state.email, week: weekId,
+    readWeek: async id => {
+      const snap = await store.getDocs(store.collection(fs, "users", user.uid, "weeks", id, "progress"));
+      return snap.docs.map(d => ({ id: d.id, raw: d.data(), state: dec(d.data()) }));
+    },
+    readLegacy: async () => {                    // l'ancien espace à plat, avant séparation
+      const snap = await store.getDocs(store.collection(fs, "users", user.uid, "progress"));
+      return snap.docs.map(d => ({ id: d.id, raw: d.data(), state: dec(d.data()) }));
+    },
+    pending
   };
 
   resolveDb({
@@ -241,14 +293,13 @@ async function start() {
     },
     doc(path) {
       const [name, id] = String(path).split("/");
-      const ref = store.doc(fs, ...base, name, id);
       return {
         get: async () => {
-          const snap = await store.getDoc(ref);
+          const snap = await store.getDoc(store.doc(fs, ...base, name, id));
           return { exists: snap.exists(), id: snap.id, data: () => dec(snap.data()) };
         },
-        set: v => store.setDoc(ref, enc(v)),
-        delete: () => store.deleteDoc(ref)
+        set: v => put(name, id, v),
+        delete: () => store.deleteDoc(store.doc(fs, ...base, name, id))
       };
     }
   });

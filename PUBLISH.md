@@ -67,21 +67,37 @@ Pour un nouveau cours : créer `mspXXX/` et adapter `COURSE` dans `index.html`.
 
 Les plateformes contiennent déjà le code : au chargement elles appellent
 `window.claude.use("db")`, fusionnent la progression distante **module par module**
-(le `updatedAt` le plus récent gagne) puis republient ce qui manquait à distance.
+(le `updatedAt` le plus récent gagne) puis republient ce qui manque à distance.
 `sync/firebase-sync.js` leur fournit ce `db`, adossé à Firestore et limité au compte
-Google connecté (`users/<uid>/progress/<module>`), si bien que chaque personne retrouve
-sa propre progression sur tous ses appareils et ne voit jamais celle d'une autre —
-voir `firestore.rules`.
+Google connecté — voir `firestore.rules`.
+
+Trois choses que `webify.js` et le module corrigent au passage, parce que le moteur a
+été pensé pour une page = une semaine :
+
+- **Une semaine, un espace.** Le moteur écrit `progress/<module>` sans préfixe, et
+  toutes les semaines numérotent leurs modules `m1`…`m10` : à plat, elles s'écraseraient.
+  Le module range donc sous `users/<uid>/weeks/<storageKey>/progress/<module>`.
+- **La republication dans les deux sens.** Le moteur ne poussait que les modules absents
+  à distance : un appareil plus avancé gardait sa version pour lui, indéfiniment.
+  `webify.js` élargit la règle aux modules dont l'appareil a la version la plus récente.
+- **Les écritures ratées sont rejouées.** Une coupure réseau mettait un module de côté
+  sans retour. Elles sont gardées sur l'appareil et repartent au retour de la connexion.
 
 Conséquences pratiques :
 
 - Sans configuration (`sync/firebase-config.js` à `null`) ou sans connexion, le site
-  fonctionne exactement comme avant : progression locale, une puce le dit.
-- La fusion se fait **par module** : avancer sur le module 3 au téléphone et le 5 sur
+  fonctionne comme avant : progression locale, le bouton en haut à droite le dit.
+- La fusion reste **par module** : avancer sur le module 3 au téléphone et le 5 sur
   l'ordinateur garde les deux. Seul le même module travaillé des deux côtés en même
-  temps perd un côté.
+  temps perd un côté — le plus récemment touché gagne.
 - L'état de la révision espacée (`review`) se synchronise de la même façon.
-- Rien à faire de plus pour une nouvelle semaine : `webify.js` s'en occupe.
+- **Attention aux numéros** : l'identifiant d'un module (`m9`) n'est pas son numéro
+  affiché (module 2) — l'ordre vient du champ `num`. `webify.js` écrit la correspondance
+  dans `sync/modules-map.json`, et `sync/diagnostic.html` s'en sert.
+
+`sync/diagnostic.html` compare, semaine par semaine et module par module, ce qu'un
+appareil garde en local et ce qu'il y a à distance, et dit ce que la fusion ferait.
+En lecture seule : à ouvrir sur chaque appareil quand une progression semble bloquée.
 
 ## 2. Déclarer la semaine dans `index.html`
 
