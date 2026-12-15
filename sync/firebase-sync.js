@@ -108,6 +108,10 @@ async function start() {
   };
   state.signOut = async () => { await auth.signOut(a); location.reload(); };
 
+  /* Retour d'un détour par Google (téléphones qui bloquent les popups) :
+     on laisse le SDK traiter le résultat avant d'interroger l'état. */
+  try { await auth.getRedirectResult(a); } catch (e) { /* rien à reprendre */ }
+
   /* Première réponse de l'auth : c'est elle qui résout `use("db")`. */
   const user = await new Promise(done => {
     const stop = auth.onAuthStateChanged(a, u => { stop(); done(u); });
