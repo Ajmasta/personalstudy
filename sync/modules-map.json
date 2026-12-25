@@ -141,6 +141,56 @@
       }
     }
   },
+  "msp216_s2_oedeme_v2": {
+    "label": "Semaine 2 — Œdème (hyper et hyponatrémie)",
+    "page": "msp216/s2-oedeme.html",
+    "modules": {
+      "m1": {
+        "num": 1,
+        "title": "Où est l'eau"
+      },
+      "m2": {
+        "num": 2,
+        "title": "Les trois régulateurs"
+      },
+      "m3": {
+        "num": 3,
+        "title": "Pourquoi on enfle"
+      },
+      "m4": {
+        "num": 4,
+        "title": "Le syndrome néphrotique et son histologie"
+      },
+      "m5": {
+        "num": 5,
+        "title": "Une jambe enflée"
+      },
+      "m6": {
+        "num": 6,
+        "title": "L'anasarque : la démarche"
+      },
+      "m7": {
+        "num": 7,
+        "title": "L'hyponatrémie"
+      },
+      "m8": {
+        "num": 8,
+        "title": "L'hypernatrémie et le diabète insipide"
+      },
+      "m9": {
+        "num": 9,
+        "title": "Diurétiques et correction"
+      },
+      "m10": {
+        "num": 10,
+        "title": "Le patient, les mots et l'équipe"
+      },
+      "m11": {
+        "num": 11,
+        "title": "Examen de synthèse de la semaine 2"
+      }
+    }
+  },
   "msp216_s3_insuffisance_renale_v1": {
     "label": "Semaine 3 — Insuffisance rénale aigüe ou chronique",
     "page": "msp216/s3-insuffisance-renale.html",
