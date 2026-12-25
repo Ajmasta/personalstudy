@@ -1,4 +1,4 @@
-/* Vérifie index.html sans navigateur : le manifeste WEEKS est-il du JavaScript
+/* Vérifie index.html sans navigateur : le manifeste COURSES est-il du JavaScript
    valide, et les fichiers liés existent-ils vraiment ?
 
    Usage :  node tools/check.js        (depuis la racine du dépôt) */
@@ -10,10 +10,12 @@ const code = (html.match(/<script>([\s\S]*?)<\/script>/) || [])[1];
 if (!code) { console.error("✗ aucun <script> trouvé dans index.html"); process.exit(1); }
 
 const sink = { set textContent(v) {}, set innerHTML(v) {}, insertAdjacentHTML() {} };
-let WEEKS, COURSE;
+let COURSES;
 try {
-  const run = new Function("document", code + ";return {WEEKS, COURSE};");
-  ({ WEEKS, COURSE } = run({ getElementById: () => sink }));
+  const run = new Function("document", "location", "window", code + ";return {COURSES};");
+  ({ COURSES } = run({ getElementById: () => sink }, { hash: "" }, undefined));
+  // la page d'un cours s'affiche-t-elle aussi ?
+  for (const c of COURSES) run({ getElementById: () => sink }, { hash: "#" + c.code }, undefined);
 } catch (e) {
   console.error("✗ le manifeste ne s'exécute pas : " + e.message);
   process.exit(1);
@@ -21,12 +23,13 @@ try {
 
 let bad = 0;
 const dur = m => Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0");
-console.log(COURSE.code + " — " + COURSE.name);
+const WEEKS = COURSES.flatMap(c => c.weeks.map(w => ({ ...w, course: c.code })));
+for (const c of COURSES) console.log(c.code + " — " + c.name);
 
 for (const w of WEEKS) {
   const mins = w.modules.reduce((t, m) => t + m[1], 0);
   const exam = w.modules.some(m => m[2] === "examen");
-  console.log("\nSemaine " + w.week + " — " + w.title);
+  console.log("\n" + w.course + ", semaine " + w.week + " — " + w.title);
   console.log("  " + w.modules.length + " modules, " + dur(mins) +
               (exam ? ", examen de synthèse" : ""));
   for (const [label, rel] of [["plateforme", w.platform], ["synthèse", w.synthese]]) {

@@ -1,10 +1,10 @@
 /* Extrait la liste des modules d'une plateforme MSP vers le format du manifeste
-   WEEKS de index.html.
+   COURSES de index.html.
 
    Usage :  node tools/modules.js <chemin/vers/MSP216_S3_xxx.html>
 
    Imprime aussi, en commentaire, le titre et le code du cours lus dans COURSE,
-   pour remplir le reste de l'objet WEEKS. */
+   pour remplir le reste de l'objet de la semaine. */
 const fs = require("fs");
 
 const file = process.argv[2];

@@ -21,7 +21,7 @@ git clone https://github.com/Ajmasta/personalstudy.git /c/Users/Adrien/Documents
 Arborescence :
 
 ```
-index.html            page d'accueil — le manifeste WEEKS est dans le <script> en bas
+index.html            page d'accueil — le manifeste COURSES est dans le <script> en bas
 msp216/               un dossier par cours
   s1-hematurie.html     la plateforme de la semaine 1
   s1-synthese.html      sa synthèse par objectifs
@@ -61,7 +61,8 @@ et surtout ne pas toucher à `storageKey`, qui sépare les progressions des sema
 
 La synthèse par objectifs, elle, est une page statique : simple `cp`.
 
-Pour un nouveau cours : créer `mspXXX/` et adapter `COURSE` dans `index.html`.
+Pour un nouveau cours : créer `mspXXX/` et ajouter un objet `{code, name, blurb, weeks:[…]}` à la
+fin de `COURSES` dans `index.html`. L'accueil liste les cours ; `#mspXXX` ouvre la page de ses semaines.
 
 ## 1 bis. Ce que fait la synchronisation (pour comprendre, rien à faire)
 
@@ -101,7 +102,7 @@ En lecture seule : à ouvrir sur chaque appareil quand une progression semble bl
 
 ## 2. Déclarer la semaine dans `index.html`
 
-Le manifeste `WEEKS`, dans le `<script>` en bas de `index.html`, est la seule chose à
+Le tableau `weeks` du cours, dans `COURSES`, dans le `<script>` en bas de `index.html`, est la seule chose à
 modifier. Les compteurs de l'en-tête et des cartes (nombre de modules, durée totale,
 mention de l'examen) se calculent tout seuls : **ne rien compter à la main.**
 
@@ -114,7 +115,7 @@ node tools/modules.js ../MSP216/Plateforme/MSP216_S3_<theme>.html
 
 Il imprime la liste prête à coller (`["titre", minutes]`, avec `, "examen"` sur le module
 d'examen) et rappelle le total en fin de ligne. Ajouter ensuite un objet **à la fin** de
-`WEEKS`, après la semaine 2 :
+`weeks` du bon cours, après sa dernière semaine :
 
 ```js
   {
@@ -202,7 +203,7 @@ de résultats d'Aj, ni rien qui l'identifie.
 >    de la synthèse par objectifs vers `s3-synthese.html`. Ne rien modifier d'autre
 >    dedans, ne pas copier `build/`, `.tmpdbg/` ni les `.md` ;
 > 2. `node tools/modules.js ../MSP216/Plateforme/MSP216_S3_<theme>.html` pour générer le
->    bloc `modules`, puis ajouter un objet à la fin du manifeste `WEEKS` dans
+>    bloc `modules`, puis ajouter un objet à la fin des `weeks` du bon cours, dans `COURSES`, dans
 >    `index.html` (`week`, `title`, `blurb`, `platform`, `synthese`, `modules`) — ne
 >    compte aucun total à la main, ils se calculent ;
 > 3. `node tools/check.js` — ne pousse pas avant qu'il affiche `✓ tout est en place` ;

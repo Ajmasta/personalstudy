@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Étude · MSP216</title>
+<title>Plateformes d'étude</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -49,18 +49,27 @@ ol.mods .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-spa
 ol.mods li.exam{color:var(--accent);font-weight:700}
 footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:13.5px;color:var(--muted)}
 footer code{font-family:var(--mono);font-size:12.5px}
-.topbar{display:flex;justify-content:flex-end;align-items:center;min-height:44px;margin-bottom:8px}</style></head><body>
+.topbar{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;margin-bottom:8px}
+#crumb a{text-decoration:none;font-weight:700;font-size:14.5px;color:var(--muted);padding:10px 0;display:inline-block}
+#crumb a:hover{color:var(--ink)}
+a.course{text-decoration:none}
+a.course:hover{border-color:var(--ink);border-left-color:var(--accent)}
+a.course:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ol.weeks{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:15px}
+ol.weeks li{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:baseline}
+ol.weeks li span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.go{font-weight:700;color:var(--accent)}</style></head><body>
 <div class="wrap">
-  <div class="topbar"><div id="auth"></div></div>
+  <div class="topbar"><nav id="crumb" aria-label="Fil d'Ariane"></nav><div id="auth"></div></div>
   <header class="top">
     <p class="eyebrow" id="eyebrow"></p>
-    <h1>Plateformes d'apprentissage</h1>
-    <p class="lead">Chaque semaine de cours transformée en modules interactifs : lecture, simulateurs, questions et examen de synthèse. La progression se garde dans le navigateur, et suit votre compte Google d'un appareil à l'autre si vous vous connectez.</p>
+    <h1 id="title">Plateformes d'étude</h1>
+    <p class="lead" id="lead"></p>
     <div class="chips" id="totals"></div>
   </header>
 
   <div class="cards" id="cards">
-    <noscript><p class="muted">Cette page liste les plateformes avec JavaScript. Sans lui, ouvrez directement les fichiers du dossier <code>msp216/</code>.</p></noscript>
+    <noscript><p class="muted">Cette page liste les plateformes avec JavaScript. Sans lui, ouvrez directement les fichiers des dossiers <code>msp216/</code> et <code>msp221/</code>.</p></noscript>
   </div>
 
   <footer>
@@ -71,14 +80,19 @@ footer code{font-family:var(--mono);font-size:12.5px}
 
 <script>
 /* ──────────────────────────────────────────────────────────────────────────
-   AJOUTER UNE SEMAINE : ajouter un objet à la fin de WEEKS, rien d'autre.
-   Les compteurs de l'en-tête et des cartes se calculent tout seuls.
+   AJOUTER UNE SEMAINE : ajouter un objet à la fin de `weeks` du bon cours.
+   AJOUTER UN COURS    : ajouter un objet à la fin de COURSES.
+   Les compteurs des cartes et des en-têtes se calculent tout seuls.
    modules : ["titre du module", minutes] — ajouter "examen" en 3e position
    pour le module d'examen de synthèse.
+   L'accueil liste les cours ; #msp216 ouvre la page des semaines d'un cours.
    ────────────────────────────────────────────────────────────────────────── */
-const COURSE = { code:"MSP216", name:"Néphrologie et urologie" };
-
-const WEEKS = [
+const COURSES = [
+{
+  code: "MSP216",
+  name: "Néphrologie et urologie",
+  blurb: "Le rein, l'eau et les voies urinaires : du sang dans l'urine, un corps qui enfle, un rein qui faiblit.",
+  weeks: [
   {
     week: 1,
     title: "Hématurie",
@@ -138,6 +152,35 @@ const WEEKS = [
       ["Examen de synthèse", 60, "examen"]
     ]
   }
+  ]
+},
+{
+  code: "MSP221",
+  name: "Situations fréquentes ou graves thoraciques",
+  blurb: "Le cœur, les poumons et la poitrine : un cœur qui s'emballe, une douleur qui serre, un souffle qui manque.",
+  weeks: [
+  {
+    week: 1,
+    title: "Palpitations et syncope",
+    blurb: "Un cœur qui s'emballe, ralentit ou s'arrête un instant : la pompe et l'étincelle, l'ECG pas à pas, les arythmies, la fibrillation auriculaire, les médicaments du rythme.",
+    platform: "msp221/s1-palpitations-syncope.html",
+    synthese: "msp221/s1-synthese.html",
+    modules: [
+      ["La pompe : comment le cœur fait avancer le sang", 45],
+      ["L'étincelle : qui déclenche le cœur, et par où passe le signal", 60],
+      ["Lire un ECG normal", 45],
+      ["Quand le cœur ralentit", 45],
+      ["Quand il s'emballe par le haut : foyers, boucles et raccourcis", 60],
+      ["Quand il s'emballe par le bas : battements et tachycardies ventriculaires", 45],
+      ["La fibrillation auriculaire", 55],
+      ["Les médicaments du rythme", 45],
+      ["Une personne s'est évanouie : la syncope, de l'histoire au retour à la maison", 50],
+      ["Une personne sent son cœur battre : palpitations, choix des tests, vie avec une arythmie", 55],
+      ["Examen de la semaine", 75, "examen"]
+    ]
+  }
+  ]
+}
 ];
 
 /* ── rendu ────────────────────────────────────────────────────────────── */
@@ -147,15 +190,13 @@ const dur = m => { const h = Math.floor(m / 60), r = m % 60;
   return h ? (r ? h + " h " + String(r).padStart(2, "0") : h + " h") : r + " min"; };
 const plural = (n, w) => n + " " + w + (n > 1 ? "s" : "");
 
-document.getElementById("eyebrow").textContent = COURSE.code + " · " + COURSE.name;
+const $ = id => document.getElementById(id);
+const chipRow = a => a.map(c => '<span class="chip">' + esc(c) + "</span>").join("");
+const total = c => c.weeks.reduce((t, w) => t + mins(w.modules), 0);
+const count = c => c.weeks.reduce((t, w) => t + w.modules.length, 0);
+const slug = c => c.code.toLowerCase();
 
-document.getElementById("totals").innerHTML = [
-  plural(WEEKS.length, "semaine"),
-  WEEKS.reduce((t, w) => t + w.modules.length, 0) + " modules",
-  "≈ " + dur(WEEKS.reduce((t, w) => t + mins(w.modules), 0))
-].map(c => '<span class="chip">' + esc(c) + "</span>").join("");
-
-document.getElementById("cards").insertAdjacentHTML("beforeend", WEEKS.map(w => {
+const weekCard = w => {
   const hasExam = w.modules.some(m => m[2] === "examen");
   const lo = Math.min(...w.modules.map(m => m[1])), hi = Math.max(...w.modules.map(m => m[1]));
   const chips = [
@@ -169,13 +210,44 @@ document.getElementById("cards").insertAdjacentHTML("beforeend", WEEKS.map(w => 
     '<p class="week">Semaine ' + esc(w.week) + "</p>" +
     "<h2>" + esc(w.title) + "</h2>" +
     '<p class="muted">' + esc(w.blurb) + "</p>" +
-    '<div class="chips">' + chips.map(c => '<span class="chip">' + esc(c) + "</span>").join("") + "</div>" +
+    '<div class="chips">' + chipRow(chips) + "</div>" +
     '<div class="actions">' + links.join("") + "</div>" +
     "<details><summary>Les " + w.modules.length + ' modules</summary><ol class="mods">' +
       w.modules.map(m => '<li class="' + (m[2] === "examen" ? "exam" : "") + '"><span>' +
         esc(m[0]) + '</span><span class="min">' + m[1] + " min</span></li>").join("") +
     "</ol></details></article>";
-}).join(""));
+};
+
+const courseCard = c => '<a class="card course" href="#' + slug(c) + '">' +
+  '<p class="week">' + esc(c.code) + "</p>" +
+  "<h2>" + esc(c.name) + "</h2>" +
+  '<p class="muted">' + esc(c.blurb) + "</p>" +
+  '<ol class="weeks">' + c.weeks.map(w => "<li><span>Semaine " + esc(w.week) + "</span>" + esc(w.title) + "</li>").join("") + "</ol>" +
+  '<div class="chips">' + chipRow([plural(c.weeks.length, "semaine"), plural(count(c), "module"), "≈ " + dur(total(c))]) + "</div>" +
+  '<span class="go">Voir les semaines →</span></a>';
+
+function render() {
+  const course = COURSES.find(c => slug(c) === String(location.hash || "").slice(1).toLowerCase());
+  if (course) {
+    document.title = "Étude · " + course.code;
+    $("crumb").innerHTML = '<a href="#">← Tous les cours</a>';
+    $("eyebrow").textContent = course.code;
+    $("title").textContent = course.name;
+    $("lead").textContent = course.blurb;
+    $("totals").innerHTML = chipRow([plural(course.weeks.length, "semaine"), plural(count(course), "module"), "≈ " + dur(total(course))]);
+    $("cards").innerHTML = course.weeks.map(weekCard).join("");
+  } else {
+    document.title = "Plateformes d'étude";
+    $("crumb").innerHTML = "";
+    $("eyebrow").textContent = "Choisir un cours";
+    $("title").textContent = "Plateformes d'étude";
+    $("lead").textContent = "Chaque semaine de cours transformée en modules interactifs : lecture, simulateurs, questions et examen de synthèse. La progression se garde dans le navigateur, et suit votre compte Google d'un appareil à l'autre si vous vous connectez.";
+    $("totals").innerHTML = "";
+    $("cards").innerHTML = COURSES.map(courseCard).join("");
+  }
+}
+render();
+if (typeof window !== "undefined") window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
 </script>
 <script type="module" src="sync/firebase-sync.js"></script>
 </body></html>

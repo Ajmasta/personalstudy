@@ -236,5 +236,55 @@
         "title": "Examen de synthèse"
       }
     }
+  },
+  "msp221_s1_palpitations_syncope_v1": {
+    "label": "Semaine 1 — Palpitations et syncope",
+    "page": "msp221/s1-palpitations-syncope.html",
+    "modules": {
+      "m1": {
+        "num": 1,
+        "title": "La pompe : comment le cœur fait avancer le sang"
+      },
+      "m2": {
+        "num": 2,
+        "title": "L'étincelle : qui déclenche le cœur, et par où passe le signal"
+      },
+      "m3": {
+        "num": 3,
+        "title": "Lire un ECG normal"
+      },
+      "m4": {
+        "num": 4,
+        "title": "Quand le cœur ralentit"
+      },
+      "m5": {
+        "num": 5,
+        "title": "Quand il s'emballe par le haut : foyers, boucles et raccourcis"
+      },
+      "m6": {
+        "num": 6,
+        "title": "Quand il s'emballe par le bas : battements et tachycardies ventriculaires"
+      },
+      "m7": {
+        "num": 7,
+        "title": "La fibrillation auriculaire"
+      },
+      "m8": {
+        "num": 8,
+        "title": "Les médicaments du rythme"
+      },
+      "m9": {
+        "num": 9,
+        "title": "Une personne s'est évanouie : la syncope, de l'histoire au retour à la maison"
+      },
+      "m10": {
+        "num": 10,
+        "title": "Une personne sent son cœur battre : palpitations, choix des tests, vie avec une arythmie"
+      },
+      "m11": {
+        "num": 11,
+        "title": "Examen de la semaine"
+      }
+    }
   }
 }

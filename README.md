@@ -9,6 +9,13 @@ Plateformes d'apprentissage personnelles, publiées avec GitHub Pages :
 | --- | --- | --- |
 | 1 — Hématurie | `msp216/s1-hematurie.html` | `msp216/s1-synthese.html` |
 | 2 — Œdème (hyper et hyponatrémie) | `msp216/s2-oedeme.html` | `msp216/s2-synthese.html` |
+| 3 — Insuffisance rénale aigüe ou chronique | `msp216/s3-insuffisance-renale.html` | `msp216/s3-synthese.html` |
+
+## MSP221 — Situations fréquentes ou graves thoraciques
+
+| Semaine | Plateforme | Synthèse par objectifs |
+| --- | --- | --- |
+| 1 — Palpitations et syncope | `msp221/s1-palpitations-syncope.html` | `msp221/s1-synthese.html` |
 
 Chaque plateforme est un fichier HTML autonome (aucune dépendance sauf Google Fonts).
 La progression est stockée dans le `localStorage` du navigateur, sous une clé propre à
@@ -19,7 +26,7 @@ chaque semaine.
 **→ [PUBLISH.md](PUBLISH.md)** : la procédure complète, à suivre par l'agent qui vient de
 terminer la plateforme de la semaine.
 
-En bref : copier les deux HTML dans `msp216/`, ajouter un objet au manifeste `WEEKS` de
+En bref : copier les deux HTML dans `mspXXX/`, ajouter un objet au manifeste `COURSES` de
 `index.html`, lancer `node tools/check.js`, commiter, pousser.
 
 ## Outils
