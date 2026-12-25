@@ -286,5 +286,55 @@
         "title": "Examen de la semaine"
       }
     }
+  },
+  "msp221_s2_douleur_thoracique_v1": {
+    "label": "Semaine 2 — Douleur thoracique et dyspepsie",
+    "page": "msp221/s2-douleur-thoracique.html",
+    "modules": {
+      "m1": {
+        "num": 1,
+        "title": "Une douleur dans la poitrine : quels organes parlent"
+      },
+      "m2": {
+        "num": 2,
+        "title": "L'artère qui s'abime : du mur sain à la plaque"
+      },
+      "m3": {
+        "num": 3,
+        "title": "Le cœur qui manque d'oxygène à l'effort"
+      },
+      "m4": {
+        "num": 4,
+        "title": "Le caillot et ses médicaments"
+      },
+      "m5": {
+        "num": 5,
+        "title": "L'artère se bouche : les syndromes coronariens aigus"
+      },
+      "m6": {
+        "num": 6,
+        "title": "L'aorte se déchire, la valve se ferme"
+      },
+      "m7": {
+        "num": 7,
+        "title": "Les enveloppes du cœur et du poumon, et la radiographie du thorax"
+      },
+      "m8": {
+        "num": 8,
+        "title": "L'embolie pulmonaire : du mollet au poumon"
+      },
+      "m9": {
+        "num": 9,
+        "title": "L'œsophage, l'estomac, le foie et le pancréas"
+      },
+      "m10": {
+        "num": 10,
+        "title": "Vivre avec un cœur coronarien"
+      },
+      "m11": {
+        "num": 11,
+        "title": "Examen de la semaine"
+      }
+    }
   }
 }

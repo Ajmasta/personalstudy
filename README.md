@@ -16,6 +16,7 @@ Plateformes d'apprentissage personnelles, publiées avec GitHub Pages :
 | Semaine | Plateforme | Synthèse par objectifs |
 | --- | --- | --- |
 | 1 — Palpitations et syncope | `msp221/s1-palpitations-syncope.html` | `msp221/s1-synthese.html` |
+| 2 — Douleur thoracique et dyspepsie | `msp221/s2-douleur-thoracique.html` | `msp221/s2-synthese.html` |
 
 Chaque plateforme est un fichier HTML autonome (aucune dépendance sauf Google Fonts).
 La progression est stockée dans le `localStorage` du navigateur, sous une clé propre à
