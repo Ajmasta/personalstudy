@@ -45,6 +45,56 @@
       }
     }
   },
+  "msp216_s1_hematurie_v2": {
+    "label": "Semaine 1 — Hématurie",
+    "page": "msp216/s1-hematurie.html",
+    "modules": {
+      "m1": {
+        "num": 1,
+        "title": "Le rein qui filtre"
+      },
+      "m2": {
+        "num": 2,
+        "title": "L'urine qui parle — bandelette, sédiment, pseudohématurie, glomérulaire ou non"
+      },
+      "m3": {
+        "num": 3,
+        "title": "La démarche clinique"
+      },
+      "m4": {
+        "num": 4,
+        "title": "Les glomérulonéphrites : qui attaque le filtre, et à quelle vitesse"
+      },
+      "m5": {
+        "num": 5,
+        "title": "La lithiase urinaire"
+      },
+      "m6": {
+        "num": 6,
+        "title": "Cancers du rein et de la vessie"
+      },
+      "m7": {
+        "num": 7,
+        "title": "La prostate : un tissu qui serre, un tissu qui se tait"
+      },
+      "m8": {
+        "num": 8,
+        "title": "Le trauma génito-urinaire"
+      },
+      "m9": {
+        "num": 9,
+        "title": "Infection, inflammation et causes hématologiques"
+      },
+      "m10": {
+        "num": 10,
+        "title": "Le patient, les mots et la décision"
+      },
+      "m11": {
+        "num": 11,
+        "title": "Examen de la semaine : l'hématurie"
+      }
+    }
+  },
   "msp216_s2_oedeme_v1": {
     "label": "Semaine 2 — Œdème (hyper et hyponatrémie)",
     "page": "msp216/s2-oedeme.html",
